@@ -1,0 +1,35 @@
+<section class="page-width page-section">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">YOUR QUESTION BANK</p>
+      <h1>A good quiz brings everyone in.</h1>
+      <p>Pick a favourite for your next get-together, or make one of your own.</p>
+    </div>
+    <a matButton="filled" routerLink="/quizzes/new">+ Create a quiz</a>
+  </div>
+
+  @if (quizStore.loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading quizzes" />
+  } @else if (quizStore.error(); as error) {
+    <app-feedback-panel title="We couldn’t open your quiz library." [message]="error">
+      <button matButton="outlined" type="button" (click)="retryLoading()">Try again</button>
+    </app-feedback-panel>
+  } @else if (!hasQuizzes()) {
+    <app-feedback-panel
+      title="Your next great quiz starts here."
+      message="Add a few questions, a fun fact or two, and you’re ready to host."
+    >
+      <a matButton="filled" routerLink="/quizzes/new">Create your first quiz</a>
+    </app-feedback-panel>
+  } @else {
+    <div class="library-summary">
+      <span>{{ quizCountLabel() }}</span>
+      <span>READY TO PLAY</span>
+    </div>
+    <div class="quiz-grid">
+      @for (quiz of quizStore.quizzes(); track quiz.id; let index = $index) {
+        <app-quiz-card [quiz]="quiz" [number]="index + 1" />
+      }
+    </div>
+  }
+</section>

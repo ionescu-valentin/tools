@@ -1,0 +1,61 @@
+:host {
+  display: block;
+  height: 100%;
+  border-color: var(--line);
+  background: color-mix(in srgb, white 45%, var(--page));
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.card-meta {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.quiz-number {
+  color: var(--clay);
+  font-weight: 700;
+}
+
+.quiz-card-content {
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.quiz-card h2 {
+  margin-top: auto;
+  margin-bottom: 0.65rem;
+  min-height: 2.4em;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.quiz-card p {
+  min-height: 3.2em;
+  margin-block: 0 1rem;
+}
+
+.quiz-card a {
+  margin-top: auto;
+}
+
+@media (hover: hover) {
+  .quiz-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--forest) 45%, var(--line));
+    box-shadow: 0 6px 18px rgb(37 42 37 / 7%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-card {
+    transition: none;
+  }
+}

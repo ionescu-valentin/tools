@@ -1,0 +1,116 @@
+[
+  {
+    "id": "curious-nature",
+    "title": "The curious world of nature",
+    "description": "Small wonders hiding in the natural world.",
+    "updatedAt": "2026-10-01T12:00:00.000Z",
+    "questions": [
+      {
+        "text": "Which of these animals has three hearts?",
+        "answers": [
+          { "text": "Octopus", "isCorrect": true },
+          { "text": "Sea turtle", "isCorrect": false },
+          { "text": "Dolphin", "isCorrect": false },
+          { "text": "Penguin", "isCorrect": false }
+        ],
+        "funFact": "Two hearts pump blood to the gills, while the third keeps it flowing to the rest of the body."
+      },
+      {
+        "text": "What is the largest living structure on Earth?",
+        "answers": [
+          { "text": "The Great Barrier Reef", "isCorrect": true },
+          { "text": "The Amazon rainforest", "isCorrect": false },
+          { "text": "The Great Wall of China", "isCorrect": false },
+          { "text": "The Antarctic ice sheet", "isCorrect": false }
+        ],
+        "funFact": "The Great Barrier Reef is made up of thousands of individual reefs and hundreds of islands."
+      },
+      {
+        "text": "Which pair of animals are both mammals that lay eggs?",
+        "answers": [
+          { "text": "Platypus and echidna", "isCorrect": true },
+          { "text": "Koala and wombat", "isCorrect": false },
+          { "text": "Sloth and anteater", "isCorrect": false },
+          { "text": "Otter and beaver", "isCorrect": false }
+        ],
+        "funFact": "These egg-laying mammals are called monotremes."
+      }
+    ]
+  },
+  {
+    "id": "around-the-table",
+    "title": "A trip around the table",
+    "description": "Food, flavours, and where they come from.",
+    "updatedAt": "2026-10-01T12:00:00.000Z",
+    "questions": [
+      {
+        "text": "Which place is associated with an early ancestor of the croissant?",
+        "answers": [
+          { "text": "Austria", "isCorrect": true },
+          { "text": "France", "isCorrect": false },
+          { "text": "Belgium", "isCorrect": false },
+          { "text": "Switzerland", "isCorrect": false }
+        ],
+        "funFact": "Its crescent shape is often linked to the Austrian kipferl, a pastry that predates the croissant."
+      },
+      {
+        "text": "Which spice is made from the dried stigmas of a flower?",
+        "answers": [
+          { "text": "Saffron", "isCorrect": true },
+          { "text": "Cinnamon", "isCorrect": false },
+          { "text": "Nutmeg", "isCorrect": false },
+          { "text": "Cardamom", "isCorrect": false }
+        ],
+        "funFact": "Each crocus flower has just three stigmas, which helps make saffron so precious."
+      },
+      {
+        "text": "Which two of these are traditionally made with chickpeas?",
+        "answers": [
+          { "text": "Hummus", "isCorrect": true },
+          { "text": "Falafel", "isCorrect": true },
+          { "text": "Tabbouleh", "isCorrect": false },
+          { "text": "Baba ghanoush", "isCorrect": false }
+        ],
+        "funFact": "The word hummus means chickpea in Arabic, and traditional hummus includes both chickpeas and tahini."
+      }
+    ]
+  },
+  {
+    "id": "space-to-wonder",
+    "title": "Space to wonder",
+    "description": "A few giant questions about our little corner of the universe.",
+    "updatedAt": "2026-10-01T12:00:00.000Z",
+    "questions": [
+      {
+        "text": "Which planet has the shortest day?",
+        "answers": [
+          { "text": "Jupiter", "isCorrect": true },
+          { "text": "Mercury", "isCorrect": false },
+          { "text": "Mars", "isCorrect": false },
+          { "text": "Neptune", "isCorrect": false }
+        ],
+        "funFact": "Jupiter spins once in just under ten hours, even though it is the largest planet in our solar system."
+      },
+      {
+        "text": "What is the name of the galaxy closest in size to the Milky Way?",
+        "answers": [
+          { "text": "Andromeda", "isCorrect": true },
+          { "text": "Triangulum", "isCorrect": false },
+          { "text": "The Sombrero Galaxy", "isCorrect": false },
+          { "text": "The Whirlpool Galaxy", "isCorrect": false }
+        ],
+        "funFact": "The Milky Way and Andromeda are moving toward one another and are expected to merge billions of years from now."
+      },
+      {
+        "text": "Which of these is a moon of Saturn?",
+        "answers": [
+          { "text": "Titan", "isCorrect": true },
+          { "text": "Europa", "isCorrect": false },
+          { "text": "Phobos", "isCorrect": false },
+          { "text": "Ganymede", "isCorrect": false }
+        ],
+        "funFact": "Titan is the only moon known to have lakes and seas on its surface, made of liquid methane and ethane."
+      }
+    ]
+  }
+]

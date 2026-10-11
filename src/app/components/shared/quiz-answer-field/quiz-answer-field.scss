@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.answer-row {
+  display: grid;
+  grid-template-columns: 2rem minmax(10rem, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.answer-row mat-form-field {
+  width: 100%;
+}
+
+.answer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+@media (max-width: 600px) {
+  .answer-row {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    row-gap: 0.25rem;
+  }
+
+  .answer-actions {
+    grid-column: 2;
+    justify-self: end;
+  }
+}

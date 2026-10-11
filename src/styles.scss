@@ -1,0 +1,178 @@
+@use '@angular/material' as mat;
+
+$roundtable-theme: mat.define-theme(
+  (
+    color: (
+      theme-type: light,
+      primary: mat.$green-palette,
+      tertiary: mat.$orange-palette,
+    ),
+    typography: (
+      plain-family: (
+        Inter,
+        'Segoe UI',
+        sans-serif,
+      ),
+      brand-family: (
+        Georgia,
+        'Times New Roman',
+        serif,
+      ),
+    ),
+    density: (
+      scale: 0,
+    ),
+  )
+);
+
+@include mat.core();
+@include mat.all-component-themes($roundtable-theme);
+@include mat.typography-hierarchy($roundtable-theme);
+
+:root {
+  color-scheme: light;
+  --page: #f7f6f1;
+  --ink: #252a25;
+  --muted: #74756f;
+  --clay: #a6533b;
+  --line: #e7e4dc;
+  --forest: #344b3c;
+  --forest-soft: #e9efe9;
+  --mat-button-filled-container-shape: 2px;
+  --mat-button-outlined-container-shape: 2px;
+  --mat-button-text-container-shape: 2px;
+}
+
+:root .mat-mdc-unelevated-button {
+  --mat-button-filled-container-color: var(--forest);
+  --mat-button-filled-label-text-color: white;
+}
+
+:root .mat-mdc-outlined-button,
+:root .mat-mdc-button {
+  --mat-button-outlined-label-text-color: var(--forest);
+  --mat-button-text-label-text-color: var(--forest);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+}
+
+body {
+  min-height: 100vh;
+  font-family: Inter, 'Segoe UI', sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: 1.2rem;
+}
+
+h4 {
+  font-size: 1rem;
+}
+
+p {
+  line-height: 1.6;
+}
+
+app-root {
+  display: block;
+  min-height: 100vh;
+}
+
+.page-width {
+  width: min(100% - 3rem, 1160px);
+  margin-inline: auto;
+}
+
+.page-section {
+  padding-block: 3rem 5rem;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.page-heading > div {
+  max-width: 680px;
+}
+
+.page-heading .eyebrow {
+  margin: 0 0 0.75rem;
+  line-height: 1.2;
+}
+
+.page-heading h1 {
+  margin: 0;
+}
+
+.page-heading p:not(.eyebrow) {
+  max-width: 42rem;
+  margin: 0.85rem 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.eyebrow {
+  color: var(--clay);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.answer-letter {
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .page-width {
+    width: min(100% - 2rem, 1160px);
+  }
+
+  .page-section {
+    padding-block: 2rem 3rem;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .page-heading h1 {
+    font-size: clamp(2.125rem, 9vw, 2.5rem);
+  }
+}

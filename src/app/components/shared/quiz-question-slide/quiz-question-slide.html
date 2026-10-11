@@ -1,0 +1,19 @@
+<mat-card class="question-slide" appearance="outlined">
+  <mat-card-content>
+    <p class="question-kicker">READ ALOUD</p>
+    <h1>{{ question().text }}</h1>
+
+    <div class="answer-grid">
+      @for (answer of question().answers; track $index; let answerIndex = $index) {
+        <app-quiz-answer-option [answer]="answer" [letter]="answerIndex" />
+      }
+    </div>
+
+    @if (hasFunFact()) {
+      <aside class="fun-fact">
+        <span>A LITTLE EXTRA</span>
+        <p>{{ question().funFact }}</p>
+      </aside>
+    }
+  </mat-card-content>
+</mat-card>

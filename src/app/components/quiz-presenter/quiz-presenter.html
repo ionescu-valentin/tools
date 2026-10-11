@@ -1,0 +1,61 @@
+<section class="page-width page-section presentation">
+  @if (quizStore.loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading quiz" />
+  } @else if (quizStore.error(); as error) {
+    <app-feedback-panel title="We couldn’t open this quiz." [message]="error">
+      <a matButton="filled" routerLink="/">Back to your quizzes</a>
+    </app-feedback-panel>
+  } @else if (quiz(); as activeQuiz) {
+    @if (question(); as activeQuestion) {
+      <div class="presentation-topline">
+        <a matButton="text" routerLink="/">← Quiz library</a>
+        <span>HOST VIEW</span>
+      </div>
+
+      <header class="presentation-heading">
+        <p class="eyebrow">{{ activeQuiz.title }}</p>
+        <div class="progress-copy">
+          <span>Question {{ questionNumber() }}</span>
+          <span>of {{ activeQuiz.questions.length }}</span>
+        </div>
+        <mat-progress-bar
+          mode="determinate"
+          [value]="progress()"
+          [attr.aria-label]="progressLabel()"
+        />
+      </header>
+
+      <app-quiz-question-slide [question]="activeQuestion" />
+
+      <nav class="presentation-controls" aria-label="Quiz question navigation">
+        <button
+          matButton="outlined"
+          type="button"
+          (click)="previousQuestion()"
+          [disabled]="!hasPreviousQuestion()"
+        >
+          ← Previous
+        </button>
+        @if (hasNextQuestion()) {
+          <button matButton="filled" type="button" (click)="nextQuestion()">Next question →</button>
+        } @else {
+          <a matButton="filled" routerLink="/">Finish presentation</a>
+        }
+      </nav>
+    } @else {
+      <app-feedback-panel
+        title="This quiz has no questions yet."
+        message="Choose another quiz from your library."
+      >
+        <a matButton="filled" routerLink="/">Back to your quizzes</a>
+      </app-feedback-panel>
+    }
+  } @else {
+    <app-feedback-panel
+      title="That quiz isn’t in your library."
+      message="It may have been removed or the link may be out of date."
+    >
+      <a matButton="filled" routerLink="/">Back to your quizzes</a>
+    </app-feedback-panel>
+  }
+</section>

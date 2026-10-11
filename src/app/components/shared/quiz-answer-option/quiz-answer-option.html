@@ -1,0 +1,9 @@
+<mat-card class="answer-option" appearance="outlined" [class.correct-answer]="answer().isCorrect">
+  <mat-card-content>
+    <span class="answer-letter">{{ answerLetter(letter()) }}</span>
+    <span class="answer-text">{{ answer().text }}</span>
+    @if (answer().isCorrect) {
+      <span class="correct-label" aria-label="Correct answer">✓ Correct</span>
+    }
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,40 @@
+.quiz-question {
+  width: 100%;
+}
+
+.question-heading,
+.answer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.question-heading {
+  margin-bottom: 1rem;
+}
+
+.question-heading h3,
+.answer-heading h4 {
+  margin: 0;
+}
+
+.answer-heading {
+  margin-block: 1rem 0.75rem;
+}
+
+.quiz-question mat-form-field {
+  width: 100%;
+}
+
+.validation-message {
+  margin-block: 0 1rem;
+  color: #994532;
+}
+
+@media (max-width: 600px) {
+  .answer-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

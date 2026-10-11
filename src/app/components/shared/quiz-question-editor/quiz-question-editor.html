@@ -1,0 +1,50 @@
+<mat-card class="quiz-question" appearance="outlined">
+  <mat-card-content>
+    <div class="question-heading">
+      <h3>Question {{ questionNumber() }}</h3>
+      @if (canRemove()) {
+        <button matButton="text" type="button" (click)="removeQuestion.emit()">
+          Remove question
+        </button>
+      }
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Question</mat-label>
+      <textarea matInput [formField]="question().text" rows="2"></textarea>
+      @if (questionTextHasError()) {
+        <mat-error>Write a question before saving.</mat-error>
+      } @else if (questionTextLengthExceeded()) {
+        <mat-error>Keep the question to 500 characters or fewer.</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="answer-heading">
+      <div>
+        <h4>Answer options</h4>
+        <p>Add at least one answer and mark each correct option.</p>
+      </div>
+      <button matButton="outlined" type="button" (click)="addAnswer.emit()">Add answer</button>
+    </div>
+
+    @for (answer of answers(); track answer; let answerIndex = $index) {
+      <app-quiz-answer-field
+        [answer]="answer"
+        [letter]="answerLetter(answerIndex)"
+        (remove)="removeAnswer.emit(answerIndex)"
+      />
+    }
+
+    @if (missingCorrectAnswer()) {
+      <p class="validation-message" role="alert">Mark at least one answer as correct.</p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fun fact (optional)</mat-label>
+      <input matInput type="text" [formField]="question().funFact" />
+      @if (funFactLengthExceeded()) {
+        <mat-error>Keep the fun fact to 300 characters or fewer.</mat-error>
+      }
+    </mat-form-field>
+  </mat-card-content>
+</mat-card>

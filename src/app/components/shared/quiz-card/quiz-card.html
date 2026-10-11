@@ -1,0 +1,15 @@
+<mat-card class="quiz-card" appearance="outlined">
+  <mat-card-content>
+    <div class="quiz-card-content">
+      <div class="card-meta">
+        <span class="quiz-number">{{ number() }}</span>
+        <span>{{ quiz().questions.length }} questions</span>
+      </div>
+      <h2>{{ quiz().title }}</h2>
+      <p>{{ description() }}</p>
+      <a matButton="outlined" [routerLink]="['/quizzes', quiz().id, 'present']">
+        Present quiz <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </mat-card-content>
+</mat-card>

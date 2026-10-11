@@ -1,0 +1,80 @@
+<section class="page-width page-section editor">
+  <a matButton="text" routerLink="/">← Back to your quizzes</a>
+
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">QUIZ BUILDER</p>
+      <h1>Set the scene.</h1>
+      <p>Write the questions, choose the right answers, and add a little extra for the curious.</p>
+    </div>
+  </div>
+
+  @if (quizStore.error(); as error) {
+    <app-feedback-panel title="Your quiz is not ready to save." [message]="error" />
+  }
+
+  <form (submit)="saveQuiz($event)">
+    <section class="quiz-details">
+      <div class="section-heading">
+        <span class="section-number">01</span>
+        <div>
+          <h2>Give it a name</h2>
+          <p>Start with a title your guests will remember.</p>
+        </div>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Quiz title</mat-label>
+        <input matInput type="text" [formField]="form.title" />
+        @if (titleHasError()) {
+          <mat-error>Give your quiz a title.</mat-error>
+        } @else if (titleLengthExceeded()) {
+          <mat-error>Keep the title to 100 characters or fewer.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>A short introduction (optional)</mat-label>
+        <textarea matInput rows="2" [formField]="form.description"></textarea>
+        @if (descriptionLengthExceeded()) {
+          <mat-error>Keep the introduction to 180 characters or fewer.</mat-error>
+        }
+      </mat-form-field>
+    </section>
+
+    <div class="questions-heading">
+      <div class="section-heading">
+        <span class="section-number">02</span>
+        <div>
+          <h2>Write your questions</h2>
+          <p>Add at least one answer and mark every correct option.</p>
+        </div>
+      </div>
+      <button matButton="outlined" type="button" (click)="addQuestion()">+ Add question</button>
+    </div>
+
+    <div class="question-list">
+      @for (question of form.questions; track $index; let questionIndex = $index) {
+        <app-quiz-question-editor
+          [question]="question"
+          [questionNumber]="questionIndex + 1"
+          [canRemove]="questionsCount() > 1"
+          (addAnswer)="addAnswer(questionIndex)"
+          (removeAnswer)="removeAnswer(questionIndex, $event)"
+          (removeQuestion)="removeQuestion(questionIndex)"
+        />
+      }
+    </div>
+
+    <div class="form-actions">
+      <a matButton="text" routerLink="/">Cancel</a>
+      <button
+        matButton="filled"
+        type="submit"
+        [disabled]="quizStore.loading() || !!quizStore.error()"
+      >
+        Save quiz
+      </button>
+    </div>
+  </form>
+</section>

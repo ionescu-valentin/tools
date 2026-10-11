@@ -1,0 +1,56 @@
+.presentation {
+  max-width: 900px;
+}
+
+.presentation-topline,
+.progress-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.presentation-topline > span {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.presentation-topline {
+  margin-bottom: 2rem;
+}
+
+.presentation-heading {
+  margin-bottom: 1.5rem;
+}
+
+.presentation-heading > .eyebrow {
+  margin-block: 0 0.6rem;
+}
+
+.progress-copy {
+  margin-bottom: 0.45rem;
+  font-size: 0.9rem;
+}
+
+.progress-copy span:last-child {
+  color: var(--muted);
+}
+
+.presentation-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .presentation-topline {
+    margin-bottom: 1.5rem;
+  }
+
+  .presentation-controls {
+    justify-content: space-between;
+  }
+}

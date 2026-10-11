@@ -1,0 +1,9 @@
+<mat-card class="feedback-panel" appearance="outlined">
+  <mat-card-content>
+    <h2>{{ title() }}</h2>
+    @if (hasMessage()) {
+      <p>{{ message() }}</p>
+    }
+    <ng-content />
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,85 @@
+.app-frame {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.site-header,
+.site-footer {
+  width: min(100% - 3rem, 1160px);
+  min-width: 0;
+  justify-content: space-between;
+  margin-inline: auto;
+  background: transparent;
+}
+
+.site-header {
+  min-height: 82px;
+  border-bottom: 1px solid var(--line);
+  font-family: Inter, 'Segoe UI', sans-serif;
+}
+
+.site-footer {
+  min-height: 68px;
+  gap: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-family: Inter, 'Segoe UI', sans-serif;
+}
+
+.header-note,
+.local-badge {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.header-note {
+  white-space: nowrap;
+}
+
+.app-content {
+  flex: 1;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 2px;
+  background: #344b3c;
+  color: white;
+  font-family: Georgia, serif;
+}
+
+@media (max-width: 600px) {
+  .site-header,
+  .site-footer {
+    width: min(100% - 2rem, 1160px);
+  }
+
+  .site-header {
+    min-height: 70px;
+  }
+
+  .header-note {
+    display: none;
+  }
+
+  .site-footer {
+    min-height: auto;
+    flex-wrap: wrap;
+    padding-block: 1rem;
+    line-height: 1.5;
+  }
+}

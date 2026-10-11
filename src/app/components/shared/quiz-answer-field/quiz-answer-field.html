@@ -1,0 +1,18 @@
+<div class="answer-row">
+  <span class="answer-letter">{{ letter() }}</span>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Answer {{ letter() }}</mat-label>
+    <input matInput type="text" [formField]="answer().text" />
+    @if (textHasError()) {
+      <mat-error>Add answer text.</mat-error>
+    } @else if (textLengthExceeded()) {
+      <mat-error>Keep answers to 200 characters or fewer.</mat-error>
+    }
+  </mat-form-field>
+  <div class="answer-actions">
+    <mat-checkbox [formField]="answer().isCorrect">Correct</mat-checkbox>
+    <button matButton="text" type="button" aria-label="Remove answer" (click)="remove.emit()">
+      Remove
+    </button>
+  </div>
+</div>

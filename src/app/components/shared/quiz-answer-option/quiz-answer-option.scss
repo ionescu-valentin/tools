@@ -1,0 +1,31 @@
+.answer-option {
+  height: 100%;
+  border-color: var(--line);
+  background: rgb(255 255 255 / 55%);
+}
+
+.answer-option mat-card-content {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.answer-option.correct-answer {
+  border-color: color-mix(in srgb, var(--forest) 55%, var(--line));
+  background: var(--forest-soft);
+}
+
+.correct-label {
+  margin-left: auto;
+  color: var(--forest);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .answer-option mat-card-content {
+    min-height: 58px;
+    padding-inline: 0.85rem;
+  }
+}

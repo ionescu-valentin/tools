@@ -1,0 +1,76 @@
+.editor {
+  max-width: 900px;
+}
+
+.quiz-details {
+  display: grid;
+  max-width: 760px;
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}
+
+.quiz-details mat-form-field {
+  width: 100%;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.section-heading h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+}
+
+.section-number {
+  padding-top: 0.35rem;
+  color: var(--clay);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.section-heading p,
+.answer-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.questions-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 2rem 1rem;
+}
+
+.questions-heading .section-heading {
+  flex: 1;
+}
+
+.question-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .questions-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-top: 1.5rem;
+  }
+
+  .questions-heading > button {
+    align-self: flex-start;
+  }
+}
