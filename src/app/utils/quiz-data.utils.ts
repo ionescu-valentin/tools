@@ -1,9 +1,40 @@
-import type { Quiz } from '../models/quiz.model';
+import type { Quiz, QuizAnswer, QuizQuestion } from '../models/quiz.model';
 
 export const QUIZ_STORAGE_KEY = 'roundtable.quizzes.v1';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
+}
+
+function isQuizAnswer(value: unknown): value is QuizAnswer {
+  return (
+    isRecord(value) &&
+    typeof value['text'] === 'string' &&
+    value['text'].trim().length > 0 &&
+    typeof value['isCorrect'] === 'boolean'
+  );
+}
+
+function isQuizQuestion(value: unknown): value is QuizQuestion {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const hasValidSubQuestions =
+    value['subQuestions'] === undefined ||
+    (Array.isArray(value['subQuestions']) &&
+      value['subQuestions'].every((question: unknown) => isQuizQuestion(question)));
+
+  return (
+    typeof value['text'] === 'string' &&
+    value['text'].trim().length > 0 &&
+    (value['funFact'] === undefined || typeof value['funFact'] === 'string') &&
+    Array.isArray(value['answers']) &&
+    value['answers'].length > 0 &&
+    value['answers'].every((answer: unknown) => isQuizAnswer(answer)) &&
+    value['answers'].some((answer: unknown) => isQuizAnswer(answer) && answer.isCorrect) &&
+    hasValidSubQuestions
+  );
 }
 
 function isQuiz(value: unknown): value is Quiz {
@@ -20,25 +51,7 @@ function isQuiz(value: unknown): value is Quiz {
     typeof value['updatedAt'] === 'string' &&
     Array.isArray(value['questions']) &&
     value['questions'].length > 0 &&
-    value['questions'].every(
-      (question: unknown) =>
-        isRecord(question) &&
-        typeof question['text'] === 'string' &&
-        question['text'].trim().length > 0 &&
-        (question['funFact'] === undefined || typeof question['funFact'] === 'string') &&
-        Array.isArray(question['answers']) &&
-        question['answers'].length > 0 &&
-        question['answers'].every(
-          (answer: unknown) =>
-            isRecord(answer) &&
-            typeof answer['text'] === 'string' &&
-            answer['text'].trim().length > 0 &&
-            typeof answer['isCorrect'] === 'boolean',
-        ) &&
-        question['answers'].some(
-          (answer: unknown) => isRecord(answer) && answer['isCorrect'] === true,
-        ),
-    )
+    value['questions'].every((question: unknown) => isQuizQuestion(question))
   );
 }
 

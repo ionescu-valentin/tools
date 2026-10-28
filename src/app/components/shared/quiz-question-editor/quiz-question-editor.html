@@ -46,5 +46,29 @@
         <mat-error>Keep the fun fact to 300 characters or fewer.</mat-error>
       }
     </mat-form-field>
+
+    @if (allowSubQuestions()) {
+      <div class="sub-questions">
+        <div class="answer-heading">
+          <div>
+            <h4>Sub-questions</h4>
+            <p>Add follow-up questions shown on this question’s slide.</p>
+          </div>
+          <button matButton="outlined" type="button" (click)="addSubQuestion.emit()">Add sub-question</button>
+        </div>
+
+        @for (subQuestion of subQuestions(); track subQuestion; let subIndex = $index) {
+          <app-quiz-question-editor
+            [question]="subQuestion"
+            [questionNumber]="subIndex + 1"
+            [canRemove]="true"
+            [allowSubQuestions]="false"
+            (addAnswer)="addSubAnswer.emit(subIndex)"
+            (removeAnswer)="removeSubAnswer.emit({ subIndex: subIndex, answerIndex: $event })"
+            (removeQuestion)="removeSubQuestion.emit(subIndex)"
+          />
+        }
+      </div>
+    }
   </mat-card-content>
 </mat-card>

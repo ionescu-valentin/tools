@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, forwardRef, input, output } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -17,6 +17,7 @@ import { QuizAnswerField } from '../quiz-answer-field/quiz-answer-field';
     MatInputModule,
     FormField,
     QuizAnswerField,
+    forwardRef(() => QuizQuestionEditor),
   ],
   selector: 'app-quiz-question-editor',
   templateUrl: './quiz-question-editor.html',
@@ -26,11 +27,17 @@ export class QuizQuestionEditor {
   readonly question = input.required<FieldTree<QuizQuestionFormData>>();
   readonly questionNumber = input.required<number>();
   readonly canRemove = input(false);
+  readonly allowSubQuestions = input(true);
   readonly addAnswer = output<void>();
   readonly removeAnswer = output<number>();
   readonly removeQuestion = output<void>();
+  readonly addSubQuestion = output<void>();
+  readonly removeSubQuestion = output<number>();
+  readonly addSubAnswer = output<number>();
+  readonly removeSubAnswer = output<{ subIndex: number; answerIndex: number }>();
 
   readonly answers = computed(() => this.question().answers);
+  readonly subQuestions = computed(() => this.question().subQuestions);
   readonly answerLetter = answerLetter;
   readonly questionTextHasError = computed(
     () =>

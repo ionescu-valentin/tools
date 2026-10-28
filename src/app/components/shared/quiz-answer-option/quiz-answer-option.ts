@@ -12,6 +12,7 @@ import { answerLetter } from '../../../utils/answer-letter.utils';
 export class QuizAnswerOption {
   readonly answer = input.required<QuizAnswer>();
   readonly letter = input.required<number>();
+  readonly compact = input(false);
 
   readonly answerLetter = answerLetter;
 }

@@ -14,6 +14,30 @@ export const routes: Routes = [
     title: 'Create a quiz · Roundtable',
   },
   {
+    path: 'quizzes/:quizId/edit',
+    loadComponent: () =>
+      import('./components/quiz-editor/quiz-editor').then((module) => module.QuizEditor),
+    title: 'Edit a quiz · Roundtable',
+  },
+  {
+    path: 'quizzes/:id/edit',
+    loadComponent: () =>
+      import('./components/quiz-editor/quiz-editor').then((module) => module.QuizEditor),
+    title: 'Edit a quiz · Roundtable',
+  },
+  {
+    path: 'quizzes/edit/:quizId',
+    loadComponent: () =>
+      import('./components/quiz-editor/quiz-editor').then((module) => module.QuizEditor),
+    title: 'Edit a quiz · Roundtable',
+  },
+  {
+    path: 'quizzes/edit/:id',
+    loadComponent: () =>
+      import('./components/quiz-editor/quiz-editor').then((module) => module.QuizEditor),
+    title: 'Edit a quiz · Roundtable',
+  },
+  {
     path: 'quizzes/:quizId/present',
     loadComponent: () =>
       import('./components/quiz-presenter/quiz-presenter').then((module) => module.QuizPresenter),

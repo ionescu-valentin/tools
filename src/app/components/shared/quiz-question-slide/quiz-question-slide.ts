@@ -1,10 +1,11 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { QuizQuestion } from '../../../models/quiz.model';
 import { QuizAnswerOption } from '../quiz-answer-option/quiz-answer-option';
 
 @Component({
-  imports: [MatCardModule, QuizAnswerOption],
+  imports: [MatButtonModule, MatCardModule, QuizAnswerOption],
   selector: 'app-quiz-question-slide',
   templateUrl: './quiz-question-slide.html',
   styleUrl: './quiz-question-slide.scss',
@@ -12,4 +13,9 @@ import { QuizAnswerOption } from '../quiz-answer-option/quiz-answer-option';
 export class QuizQuestionSlide {
   readonly question = input.required<QuizQuestion>();
   readonly hasFunFact = computed(() => Boolean(this.question().funFact));
+  readonly showSubQuestions = signal(false);
+
+  toggleSubQuestions(): void {
+    this.showSubQuestions.update((value) => !value);
+  }
 }

@@ -9,6 +9,39 @@
       }
     </div>
 
+    @if (question().subQuestions?.length) {
+      <div class="sub-questions">
+        <button
+          matButton="text"
+          type="button"
+          class="sub-toggle"
+          (click)="toggleSubQuestions()"
+          [attr.aria-expanded]="showSubQuestions()"
+        >
+          {{ showSubQuestions() ? 'Hide' : 'Show' }} sub-questions
+        </button>
+
+        @if (showSubQuestions()) {
+        @for (subQuestion of question().subQuestions; track $index) {
+          <section class="sub-question">
+            <h2>{{ subQuestion.text }}</h2>
+            <div class="answer-grid sub-answer-grid">
+              @for (answer of subQuestion.answers; track $index; let answerIndex = $index) {
+                <app-quiz-answer-option [answer]="answer" [letter]="answerIndex" [compact]="true" />
+              }
+            </div>
+            @if (subQuestion.funFact) {
+              <aside class="fun-fact">
+                <span>A LITTLE EXTRA</span>
+                <p>{{ subQuestion.funFact }}</p>
+              </aside>
+            }
+          </section>
+        }
+        }
+      </div>
+    }
+
     @if (hasFunFact()) {
       <aside class="fun-fact">
         <span>A LITTLE EXTRA</span>

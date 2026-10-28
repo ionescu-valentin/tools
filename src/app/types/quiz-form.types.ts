@@ -7,6 +7,7 @@ export interface QuizQuestionFormData {
   text: string;
   funFact: string;
   answers: QuizAnswerFormData[];
+  subQuestions: QuizQuestionFormData[];
 }
 
 export interface QuizEditorFormData {

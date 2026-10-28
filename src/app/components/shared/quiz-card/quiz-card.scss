@@ -42,8 +42,18 @@
   margin-block: 0 1rem;
 }
 
-.quiz-card a {
-  margin-top: auto;
+.card-actions {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.card-actions .icon-actions {
+  display: flex;
+  gap: 0.25rem;
 }
 
 @media (hover: hover) {

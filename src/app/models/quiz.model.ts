@@ -7,6 +7,7 @@ export interface QuizQuestion {
   text: string;
   answers: QuizAnswer[];
   funFact?: string;
+  subQuestions?: QuizQuestion[];
 }
 
 export interface Quiz {

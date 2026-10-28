@@ -36,6 +36,49 @@
   background: color-mix(in srgb, var(--clay) 6%, white);
 }
 
+.sub-questions {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.sub-question + .sub-question {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.sub-question h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  line-height: 1.2;
+}
+
+.sub-answer-grid {
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.sub-answer-grid .answer-option {
+  border-radius: 0.5rem;
+}
+
+.sub-answer-grid .answer-option mat-card-content {
+  min-height: 40px;
+  padding: 0.5rem 0.65rem;
+  gap: 0.5rem;
+}
+
+.sub-answer-grid .answer-text {
+  font-size: 0.85rem;
+}
+
+.sub-answer-grid .answer-letter {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.75rem;
+}
+
 .fun-fact span {
   color: var(--clay);
   font-size: 0.68rem;

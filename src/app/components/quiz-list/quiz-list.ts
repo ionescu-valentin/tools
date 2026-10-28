@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ViewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -23,6 +23,8 @@ import { QuizStore } from '../../services/quiz-store.service';
 export class QuizList {
   readonly quizStore = inject(QuizStore);
 
+  @ViewChild('fileInput') fileInput?: { nativeElement: HTMLInputElement };
+
   readonly hasQuizzes = computed(() => this.quizStore.quizzes().length > 0);
   readonly quizCountLabel = computed(() => {
     const count = this.quizStore.quizzes().length;
@@ -31,5 +33,38 @@ export class QuizList {
 
   retryLoading(): void {
     this.quizStore.retryLoading();
+  }
+
+  exportQuizzes(): void {
+    const data = JSON.stringify(this.quizStore.quizzes(), null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'roundtable-quizzes.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  triggerImport(): void {
+    this.fileInput?.nativeElement.click();
+  }
+
+  async importQuizzes(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      this.quizStore.importQuizzes(parsed);
+    } catch {
+      this.quizStore.setError('Imported file could not be read.');
+    } finally {
+      input.value = '';
+    }
   }
 }

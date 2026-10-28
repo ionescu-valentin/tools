@@ -62,6 +62,10 @@
           (addAnswer)="addAnswer(questionIndex)"
           (removeAnswer)="removeAnswer(questionIndex, $event)"
           (removeQuestion)="removeQuestion(questionIndex)"
+          (addSubQuestion)="addSubQuestion(questionIndex)"
+          (removeSubQuestion)="removeSubQuestion(questionIndex, $event)"
+          (addSubAnswer)="addSubAnswer(questionIndex, $event)"
+          (removeSubAnswer)="removeSubAnswer(questionIndex, $event.subIndex, $event.answerIndex)"
         />
       }
     </div>

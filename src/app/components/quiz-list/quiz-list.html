@@ -7,6 +7,11 @@
     </div>
     <a matButton="filled" routerLink="/quizzes/new">+ Create a quiz</a>
   </div>
+  <div class="data-actions">
+    <button matButton="outlined" type="button" (click)="exportQuizzes()">Export quizzes</button>
+    <button matButton="outlined" type="button" (click)="triggerImport()">Import quizzes</button>
+  </div>
+  <input #fileInput type="file" accept="application/json" hidden (change)="importQuizzes($event)" />
 
   @if (quizStore.loading()) {
     <mat-progress-bar mode="indeterminate" aria-label="Loading quizzes" />

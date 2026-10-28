@@ -58,8 +58,58 @@ export class QuizStore {
 
     const nextQuizzes = [quiz, ...this.quizData.value()];
 
+    return this.persistQuizzes(nextQuizzes);
+  }
+
+  updateQuiz(quiz: Quiz): boolean {
+    if (!this.quizData.hasValue()) {
+      this.persistenceError.set('Quiz data is not ready yet. Please try saving again.');
+      return false;
+    }
+
+    const currentQuizzes = this.quizData.value();
+    const existingIndex = currentQuizzes.findIndex((item) => item.id === quiz.id);
+    if (existingIndex === -1) {
+      this.persistenceError.set('This quiz could not be found. Please try again.');
+      return false;
+    }
+
+    const nextQuizzes = [...currentQuizzes];
+    nextQuizzes[existingIndex] = quiz;
+
+    return this.persistQuizzes(nextQuizzes);
+  }
+
+  deleteQuiz(quizId: string): boolean {
+    if (!this.quizData.hasValue()) {
+      this.persistenceError.set('Quiz data is not ready yet. Please try again.');
+      return false;
+    }
+
+    const nextQuizzes = this.quizData.value().filter((quiz) => quiz.id !== quizId);
+    return this.persistQuizzes(nextQuizzes);
+  }
+
+  replaceQuizzes(quizzes: Quiz[]): boolean {
+    return this.persistQuizzes(quizzes);
+  }
+
+  importQuizzes(data: unknown): boolean {
+    if (!isQuizCollection(data)) {
+      this.persistenceError.set('Imported file has an invalid format.');
+      return false;
+    }
+
+    return this.persistQuizzes(data);
+  }
+
+  setError(message: string): void {
+    this.persistenceError.set(message);
+  }
+
+  private persistQuizzes(quizzes: Quiz[]): boolean {
     try {
-      localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(nextQuizzes));
+      localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(quizzes));
     } catch (error) {
       console.error('Unable to save quiz data to local storage.', error);
       this.persistenceError.set(
@@ -69,7 +119,7 @@ export class QuizStore {
     }
 
     this.persistenceError.set(null);
-    this.quizData.set(nextQuizzes);
+    this.quizData.set(quizzes);
     return true;
   }
 }
