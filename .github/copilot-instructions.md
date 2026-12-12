@@ -42,3 +42,19 @@ Save this prompt in an instructions file for further reference
 - Keep templates declarative; move non-trivial conditions, formatting, and derived display values into computed signals.
 - Preserve the preferred typography: Inter/system sans-serif body text and Georgia serif headings, with the established restrained type scale.
 - Keep buttons square or nearly square; do not use fully rounded/pill-shaped buttons.
+
+## Hub and Undercover extension
+
+Roundtable is a mobile-first collection, not only a quiz maker. The hub at `/` presents each app as a card with an icon and a short description; the quiz library lives at `/quizzes`, and the local pass-and-play party game Undercover lives at `/undercover`. Navigation back to the hub belongs in the single global page header: it shows the brand and an `All apps` link on every non-hub route, and hides that link on `/`. Do not duplicate `All apps` links inside the sub-apps. Each sub-app has its own toolbar for app-specific actions; Undercover's in-game toolbar contains only the `Undercover` label and the `Edit setup` button. Design and test for small touch screens first: large tap targets, sticky primary actions, and a layout that works one-handed with the device passed between players.
+
+Add new apps as lazy standalone routes and link them from the hub with the shared `app-app-card` presentational component. Undercover keeps its rules and validation in `src/app/utils/undercover.utils.ts`, its bundled word pairs in `src/app/data/undercover-word-pairs.ts`, and its phase views under `src/app/components/undercover/`.
+
+Undercover product rules to preserve:
+
+- Civilians share one word, Undercover players get a similar word, and Mr White gets no word and must bluff.
+- Player count is unlimited with a minimum of three. Undercover and Mr White have independent steppers; the only limit is that at least one civilian must remain. Do not add per-role caps beyond that civilian constraint.
+- Voting reveals a player's role but never a civilian's word ("Their word stays hidden."). The game continues until all impostors are found or impostors reach parity with civilians; only the final result reveals every role and word.
+- Editing the setup mid-game must preserve player names, role counts and category, and `Back to game` must restore the exact phase that was left.
+- Only the last setup is persisted locally; games themselves are ephemeral.
+
+Keep the same restrained visual direction across every app: warm off-white and forest/clay accents, Georgia headings, Inter body text, hairline borders, and no gradients.

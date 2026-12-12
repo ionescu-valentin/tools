@@ -1,0 +1,95 @@
+@use './shared' as ui;
+
+:host {
+  display: block;
+}
+
+.voting-panel {
+  max-width: 100%;
+}
+
+.phase-topline {
+  @include ui.phase-topline;
+}
+
+.round-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.instruction,
+.reveal-copy {
+  margin: 0.7rem 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.reveal-copy {
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.win-notice {
+  margin: 1rem 0 0;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--clay);
+  background: color-mix(in srgb, white 45%, var(--page));
+}
+
+.win-heading {
+  margin: 0;
+  color: var(--clay);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.35rem;
+}
+
+.win-reason {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.player-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.player-choice {
+  min-height: 56px;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: color-mix(in srgb, white 45%, var(--page));
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.player-choice:hover {
+  border-color: color-mix(in srgb, var(--forest) 45%, var(--line));
+}
+
+.player-choice:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 2px;
+}
+
+.player-choice.selected {
+  border-color: var(--forest);
+  background: var(--forest-soft);
+  color: var(--forest);
+  font-weight: 600;
+}
+
+.sticky-action {
+  @include ui.sticky-action;
+}
+
+.sticky-action button {
+  @include ui.full-action;
+}

@@ -1,0 +1,36 @@
+<section class="reveal-panel" aria-labelledby="reveal-title">
+  <div class="phase-topline">
+    <span class="eyebrow">SECRET WORDS</span>
+    <span class="progress">{{ progress() }}</span>
+  </div>
+
+  <div class="word-card">
+    @if (wordVisible()) {
+      <p class="eyebrow">FOR {{ playerName() }} ONLY</p>
+      @if (isMrWhite()) {
+        <h1 id="reveal-title">You are Mr White</h1>
+        <p class="mr-white-copy">
+          You have no word. Listen carefully, stay quiet about it, and bluff your way through the
+          discussion.
+        </p>
+      } @else {
+        <h1 id="reveal-title">Your secret word</h1>
+        <p class="secret-word">{{ word() }}</p>
+        <p class="instruction">Remember it. Don't say it out loud.</p>
+      }
+    } @else {
+      <h1 id="reveal-title">Pass to {{ playerName() }}</h1>
+      <p class="instruction">Make sure nobody else can see the screen.</p>
+    }
+  </div>
+
+  <div class="sticky-action">
+    @if (wordVisible()) {
+      <button matButton="filled" type="button" (click)="next.emit()">Got it — pass on</button>
+    } @else {
+      <button matButton="filled" type="button" (click)="revealWord.emit()">
+        {{ playerName() }}, show my word
+      </button>
+    }
+  </div>
+</section>

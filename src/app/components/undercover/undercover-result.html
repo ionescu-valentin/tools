@@ -1,0 +1,29 @@
+<section class="result-panel" aria-labelledby="result-title">
+  <p class="eyebrow">GAME OVER</p>
+  <h1 id="result-title">{{ heading() }}</h1>
+  <p class="reason">{{ reason() }}</p>
+
+  <div class="roster" role="list" aria-label="All players and their roles">
+    @for (row of rows(); track row.id) {
+      <div class="roster-row" role="listitem">
+        <div class="player-copy">
+          <strong>{{ row.name }}</strong>
+          <span class="roster-word">Word: {{ row.wordDisplay }}</span>
+        </div>
+        <div class="roster-badges">
+          <span class="role-badge" [class.role-impostor]="row.role !== 'civilian'">
+            {{ row.roleLabel }}
+          </span>
+          @if (row.eliminatedInRound !== null) {
+            <span class="eliminated-badge">Out in round {{ row.eliminatedInRound }}</span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="sticky-action result-actions">
+    <button matButton="filled" type="button" (click)="playAgain.emit()">Play again</button>
+    <button matButton="outlined" type="button" (click)="newGame.emit()">New game</button>
+  </div>
+</section>

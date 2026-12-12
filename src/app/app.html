@@ -1,18 +1,27 @@
 <div class="app-frame">
-  <mat-toolbar class="site-header">
-    <a class="brand" routerLink="/" aria-label="Roundtable home">
-      <span class="brand-mark" aria-hidden="true">R</span>
-      <span>roundtable</span>
-    </a>
-    <span class="header-note">A little friendly competition</span>
-  </mat-toolbar>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" routerLink="/" aria-label="Roundtable home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-name">roundtable</span>
+      </a>
+      @if (!isHub()) {
+        <a class="all-apps-link" routerLink="/" aria-label="All apps">
+          <span aria-hidden="true">←</span>
+          <span>All apps</span>
+        </a>
+      }
+    </div>
+  </header>
 
   <main class="app-content">
     <router-outlet />
   </main>
 
-  <mat-toolbar class="site-footer">
-    <span>Made for good questions and better company.</span>
-    <span class="local-badge">Saved on this device</span>
-  </mat-toolbar>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-marketing">Made for good questions and better company.</span>
+      <span class="local-badge">Saved on this device</span>
+    </div>
+  </footer>
 </div>

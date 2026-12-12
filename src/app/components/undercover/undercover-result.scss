@@ -1,0 +1,111 @@
+@use './shared' as ui;
+
+:host {
+  display: block;
+}
+
+.result-panel {
+  max-width: 100%;
+}
+
+.reason {
+  margin: 0.7rem 0 1.5rem;
+  color: var(--muted);
+}
+
+.roster {
+  border-top: 1px solid var(--line);
+}
+
+.roster-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.player-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.player-copy strong {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.roster-word {
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.roster-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.role-badge,
+.eliminated-badge {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.role-badge {
+  background: var(--forest-soft);
+  color: var(--forest);
+}
+
+.role-badge.role-impostor {
+  background: #f2e7e1;
+  color: var(--clay);
+}
+
+.eliminated-badge {
+  color: var(--muted);
+}
+
+.sticky-action {
+  @include ui.sticky-action;
+}
+
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.result-actions button {
+  @include ui.full-action;
+}
+
+@media (min-width: 601px) {
+  .roster-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .roster-badges {
+    justify-content: flex-end;
+  }
+
+  .result-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .result-actions button {
+    width: auto;
+  }
+}

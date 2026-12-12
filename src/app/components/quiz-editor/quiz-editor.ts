@@ -243,7 +243,7 @@ export class QuizEditor {
         : this.quizStore.addQuiz(quiz);
 
     if (saved) {
-      void this.router.navigateByUrl('/');
+      void this.router.navigateByUrl('/quizzes');
     }
   }
 }

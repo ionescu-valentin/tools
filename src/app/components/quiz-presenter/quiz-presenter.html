@@ -3,12 +3,12 @@
     <mat-progress-bar mode="indeterminate" aria-label="Loading quiz" />
   } @else if (quizStore.error(); as error) {
     <app-feedback-panel title="We couldn’t open this quiz." [message]="error">
-      <a matButton="filled" routerLink="/">Back to your quizzes</a>
+      <a matButton="filled" routerLink="/quizzes">Back to your quizzes</a>
     </app-feedback-panel>
   } @else if (quiz(); as activeQuiz) {
     @if (question(); as activeQuestion) {
       <div class="presentation-topline">
-        <a matButton="text" routerLink="/">← Quiz library</a>
+        <a matButton="text" routerLink="/quizzes">← Quiz library</a>
         <span>HOST VIEW</span>
       </div>
 
@@ -39,7 +39,7 @@
         @if (hasNextQuestion()) {
           <button matButton="filled" type="button" (click)="nextQuestion()">Next question →</button>
         } @else {
-          <a matButton="filled" routerLink="/">Finish presentation</a>
+          <a matButton="filled" routerLink="/quizzes">Finish presentation</a>
         }
       </nav>
     } @else {
@@ -47,7 +47,7 @@
         title="This quiz has no questions yet."
         message="Choose another quiz from your library."
       >
-        <a matButton="filled" routerLink="/">Back to your quizzes</a>
+        <a matButton="filled" routerLink="/quizzes">Back to your quizzes</a>
       </app-feedback-panel>
     }
   } @else {
@@ -55,7 +55,7 @@
       title="That quiz isn’t in your library."
       message="It may have been removed or the link may be out of date."
     >
-      <a matButton="filled" routerLink="/">Back to your quizzes</a>
+      <a matButton="filled" routerLink="/quizzes">Back to your quizzes</a>
     </app-feedback-panel>
   }
 </section>

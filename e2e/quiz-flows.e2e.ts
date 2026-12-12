@@ -48,7 +48,7 @@ test('create and persist a quiz, then present questions with answer keys', async
 });
 
 test('present a bundled quiz and navigate through its questions', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/quizzes');
   const quizCard = page.locator('app-quiz-card').filter({ hasText: 'A trip around the table' });
   await quizCard.getByRole('link', { name: 'Present quiz' }).click();
 

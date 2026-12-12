@@ -1,0 +1,98 @@
+@use './shared' as ui;
+
+:host {
+  display: block;
+}
+
+.discussion-panel {
+  max-width: 100%;
+}
+
+.phase-topline {
+  @include ui.phase-topline;
+}
+
+.round-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.starter {
+  margin: 0.7rem 0 1.25rem;
+  color: var(--muted);
+}
+
+.discussion-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.timer-card,
+.players-card {
+  padding: 1.1rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, white 45%, var(--page));
+}
+
+.card-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.timer-value {
+  margin: 0.4rem 0 0.9rem;
+  color: var(--forest);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(3rem, 14vw, 4rem);
+  line-height: 1;
+}
+
+.timer-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.timer-actions button {
+  min-width: 88px;
+  min-height: 44px;
+}
+
+.players-card h2 {
+  margin-bottom: 0.85rem;
+  font-size: 1.15rem;
+}
+
+.alive-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alive-list li {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--clay);
+  border-radius: 2px;
+  background: color-mix(in srgb, white 55%, var(--page));
+  font-size: 0.95rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.sticky-action {
+  @include ui.sticky-action;
+}
+
+.sticky-action button {
+  @include ui.full-action;
+}

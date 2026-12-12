@@ -1,0 +1,41 @@
+<section class="discussion-panel" aria-labelledby="discussion-title">
+  <div class="phase-topline">
+    <span class="eyebrow">DISCUSSION</span>
+    <span class="round-label">Round {{ roundNumber() }}</span>
+  </div>
+
+  <h1 id="discussion-title">Talk it through.</h1>
+  <p class="starter">{{ starterName() }} starts the questions.</p>
+
+  <div class="discussion-stack">
+    <div class="timer-card">
+      <p class="card-label">Time remaining</p>
+      <p class="timer-value" role="timer" [attr.aria-label]="'Time remaining ' + timerLabel()">
+        {{ timerLabel() }}
+      </p>
+      <div class="timer-actions">
+        @if (timerRunning()) {
+          <button matButton="outlined" type="button" (click)="pauseTimer.emit()">Pause</button>
+        } @else {
+          <button matButton="outlined" type="button" (click)="startTimer.emit()">Start</button>
+        }
+        <button matButton="text" type="button" (click)="resetTimer.emit()">Reset</button>
+      </div>
+    </div>
+
+    <div class="players-card">
+      <h2>Still in the game</h2>
+      <ul class="alive-list">
+        @for (player of alivePlayers(); track player.id) {
+          <li>{{ player.name }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="sticky-action">
+    <button matButton="filled" type="button" (click)="endDiscussion.emit()">
+      End discussion &amp; vote
+    </button>
+  </div>
+</section>

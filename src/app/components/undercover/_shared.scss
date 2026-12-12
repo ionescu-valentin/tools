@@ -1,0 +1,27 @@
+// Shared Roundtable layout helpers for the Undercover phase views.
+
+@mixin phase-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+@mixin sticky-action {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin-top: 1.25rem;
+  padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--page);
+}
+
+@mixin full-action {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1rem;
+}

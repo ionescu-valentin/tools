@@ -1,0 +1,63 @@
+<section class="voting-panel" aria-labelledby="voting-title">
+  <div class="phase-topline">
+    <span class="eyebrow">VOTE</span>
+    <span class="round-label">Round {{ roundNumber() }}</span>
+  </div>
+
+  @if (elimination(); as reveal) {
+    <h1 id="voting-title">{{ revealHeading() }}</h1>
+    <p class="reveal-copy">{{ revealDetail() }}</p>
+    @if (winnerLabel(); as winner) {
+      <div class="win-notice">
+        <p class="win-heading">{{ winner }}</p>
+        @if (winnerReason(); as reason) {
+          <p class="win-reason">{{ reason }}</p>
+        }
+      </div>
+    }
+
+    <div class="sticky-action">
+      @if (winnerLabel()) {
+        <button matButton="filled" type="button" (click)="showResults.emit()">See results</button>
+      } @else {
+        <button matButton="filled" type="button" (click)="continueRound.emit()">
+          Continue to next round
+        </button>
+      }
+    </div>
+  } @else {
+    <h1 id="voting-title">Round {{ roundNumber() }} — who is the impostor?</h1>
+    <p class="instruction">
+      Choose one player to eliminate. Only players still in the game can be voted for.
+    </p>
+
+    <div class="player-choices" role="group" aria-label="Choose a player to eliminate">
+      @for (player of alivePlayers(); track player.id) {
+        <button
+          type="button"
+          class="player-choice"
+          [class.selected]="selectedPlayerId() === player.id"
+          [attr.aria-pressed]="selectedPlayerId() === player.id"
+          (click)="selectPlayer.emit(player.id)"
+        >
+          {{ player.name }}
+        </button>
+      }
+    </div>
+
+    <div class="sticky-action">
+      <button
+        matButton="filled"
+        type="button"
+        [disabled]="!selectedPlayerId()"
+        (click)="confirmElimination.emit()"
+      >
+        @if (selectedPlayer(); as selected) {
+          Eliminate {{ selected.name }}
+        } @else {
+          Eliminate player
+        }
+      </button>
+    </div>
+  }
+</section>

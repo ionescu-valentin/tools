@@ -3,6 +3,11 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
+    loadComponent: () => import('./components/hub/hub').then((module) => module.Hub),
+    title: 'Roundtable — apps, games & tools',
+  },
+  {
+    path: 'quizzes',
     loadComponent: () =>
       import('./components/quiz-list/quiz-list').then((module) => module.QuizList),
     title: 'Your quizzes · Roundtable',
@@ -42,6 +47,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./components/quiz-presenter/quiz-presenter').then((module) => module.QuizPresenter),
     title: 'Present a quiz · Roundtable',
+  },
+  {
+    path: 'undercover',
+    loadComponent: () =>
+      import('./components/undercover/undercover-game').then((module) => module.UndercoverGame),
+    title: 'Undercover — Roundtable',
   },
   { path: '**', redirectTo: '' },
 ];

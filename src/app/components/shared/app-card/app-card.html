@@ -1,0 +1,22 @@
+<mat-card class="app-card" appearance="outlined" [class.app-card-clay]="accent() === 'clay'">
+  <a
+    class="app-card-link"
+    [routerLink]="routerLink()"
+    [attr.aria-label]="title() + ' — ' + actionLabel()"
+  >
+    <div class="app-card-head">
+      <div class="app-card-visual" aria-hidden="true">
+        <ng-content />
+      </div>
+      <div class="app-card-heading">
+        <p class="eyebrow">{{ eyebrow() }}</p>
+        <h2 class="app-card-title">{{ title() }}</h2>
+      </div>
+    </div>
+    <p class="app-card-description">{{ description() }}</p>
+    <span class="app-card-action">
+      {{ actionLabel() }}
+      <span aria-hidden="true">→</span>
+    </span>
+  </a>
+</mat-card>

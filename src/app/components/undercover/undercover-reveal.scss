@@ -1,0 +1,66 @@
+@use './shared' as ui;
+
+:host {
+  display: block;
+}
+
+.reveal-panel {
+  max-width: 100%;
+}
+
+.phase-topline {
+  @include ui.phase-topline;
+}
+
+.progress {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.word-card {
+  display: flex;
+  min-height: clamp(200px, 42vh, 320px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 1rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, white 45%, var(--page));
+  text-align: center;
+}
+
+.word-card h1 {
+  margin-block: 0.7rem 0.5rem;
+}
+
+.secret-word {
+  margin-block: 0.9rem;
+  color: var(--forest);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.25rem, 11vw, 3.75rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.mr-white-copy {
+  max-width: 28rem;
+  margin: 0.75rem auto 0;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.instruction {
+  max-width: 28rem;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.sticky-action {
+  @include ui.sticky-action;
+}
+
+.sticky-action button {
+  @include ui.full-action;
+}

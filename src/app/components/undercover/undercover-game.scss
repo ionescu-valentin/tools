@@ -1,0 +1,31 @@
+:host {
+  display: block;
+}
+
+.undercover-shell {
+  width: min(100% - 1.25rem, 680px);
+  margin-inline: auto;
+  padding: 0.5rem 0 calc(2rem + env(safe-area-inset-bottom, 0px));
+}
+
+.undercover-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 48px;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.undercover-app-label {
+  color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.undercover-topbar button {
+  min-height: 44px;
+}
