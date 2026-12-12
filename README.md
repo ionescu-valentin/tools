@@ -15,23 +15,25 @@ Open `http://localhost:4200/` to use the app.
 
 ## Apps and routes
 
-The hub is a mobile-first landing page: each app appears as a card with an icon and a short description, and the device is passed between players rather than shared with a mouse and keyboard. A single global page header carries the brand and an `All apps` link; that link is shown on every route except `/`, where the cards provide navigation. Each sub-app has its own toolbar for app-specific actions — Undercover's in-game toolbar holds just the `Undercover` label and an `Edit setup` button.
+The hub is a mobile-first landing page: each app appears as a card with an icon and a short description, and the device is passed between players rather than shared with a mouse and keyboard. A single global page header carries the brand and an `All apps` link; that link is shown on every route except `/`, where the cards provide navigation. Each sub-app has its own toolbar for app-specific actions — Undercover's in-game toolbar holds the `Undercover` label, which returns to the saved-games menu, and an `Edit setup` button.
 
 - `/` — the hub: a mobile-first collection of app cards linking to every app. The global header hides its `All apps` link here.
 - `/quizzes` — the quiz library, where you create, import/export, present, and edit quizzes. The global header's `All apps` link returns to the hub.
 - `/quizzes/new` — the quiz editor for a new quiz.
 - `/quizzes/:id/edit` and `/quizzes/:id/present` — edit or present a quiz.
-- `/undercover` — local pass-and-play Undercover: set the player list, pass the device so each player sees only their secret word, discuss, vote, and reveal roles at the end of the game.
+- `/undercover` — the Undercover menu: saved games as cards plus a `New game` card; each saved game can be resumed or deleted.
+- `/undercover/new` — a fresh game setup.
+- `/undercover/play/:id` — a specific saved game, restored to its last phase.
 
 All apps store their data on the current device. No account, network service, or backend is required.
 
 ## Undercover rules
 
-Most players are civilians and all share the same secret word. One or more Undercover players get a similar but different word and try to blend in. Mr White gets no word at all and must listen and bluff their way through the discussion. Players take turns revealing their word in private, then discuss and vote.
+Most players are civilians and all share the same secret word. One or more Undercover players get a similar but different word and try to blend in. Mr White gets no word at all and must listen and bluff their way through the discussion. The device is passed around in player order — Player 1, then Player 2, and so on — so each player sees only their own word, then everyone discusses and votes.
 
-Voting reveals whether the eliminated player was a civilian or an impostor, but a civilian's word is **never** shown during play — only their role. The game continues until every impostor has been found or the impostors reach parity with the remaining civilians. Only then does the final result reveal every player's role and word.
+Voting reveals whether the eliminated player was a civilian or an impostor, but a civilian's word is **never** shown during play — only their role. The game continues until every impostor has been found or the impostors reach parity with the remaining civilians. Only then does the final result reveal every player's role and word. Each discussion round suggests a random starter; Mr White is skipped unless the `Mr White can start` option is enabled.
 
-Setup has no player cap (the minimum is three). Undercover and Mr White counts have independent steppers and any combination is allowed as long as at least one civilian remains. You can edit the setup mid-game — names, counts and category are preserved — and use `Back to game` to return to the exact phase you left. The only thing remembered between visits is the last setup (player names, role counts and category), stored locally so setup is quicker next time; individual games are ephemeral.
+Setup has no player cap (the minimum is three). Undercover and Mr White counts have independent steppers and any combination is allowed as long as at least one civilian remains. You can edit the setup mid-game — names, counts, category, language and starter option are preserved — and use `Back to game` to return to the exact phase you left. Every game is saved on this device as it progresses, so reloading or returning to the same game link resumes the same phase, round and player. The `/undercover` menu lists all saved games as cards, most recent first, each showing its players and current round; you can keep several games going in parallel, resume any of them, or delete one with its `×` button. `New game` on the result screen deletes that finished game and opens a fresh setup, while the last setup is remembered so the next game is quicker to start.
 
 ## Quiz data
 
@@ -41,7 +43,7 @@ Static-hosted JSON cannot be modified by browser code. To edit the starter colle
 
 ## Undercover data
 
-Word pairs live in `src/app/data/undercover-word-pairs.ts` and are bundled with the app. A game is ephemeral: only the last setup (player names, Undercover count, Mr White count and category) is persisted locally so setup is quicker next time.
+Word pairs live under `src/app/data/word-pairs/`, one English file and one Romanian translation per category, combined by `src/app/data/undercover-word-pairs.ts`. There are ten categories — Food & drink, Outdoors, Everyday life, Animals, Travel, At home, Sports, Movies & TV, Music, and Work & school — with 200 pairs each. `Any category` is the first option and draws from all of them. The setup also offers English and Romanian word languages; the choice is stored with the rest of the setup, so the next game starts in the same language. Saved games and the last setup are persisted in local storage; each saved game holds its own phase, players, reveal position, round, elimination, winner and setup, so reloads and parallel games stay independent. The saved-games menu lives at `/undercover`, and a game keeps its own address under `/undercover/play/:id`.
 
 ## Build and test
 
@@ -58,11 +60,11 @@ npm test
 - `src/app/components/quiz-list/` — quiz library and entry point for creating or presenting a quiz.
 - `src/app/components/quiz-editor/` — smart quiz form orchestrator.
 - `src/app/components/quiz-presenter/` — host view orchestration and question navigation.
-- `src/app/components/undercover/` — smart game orchestrator and presentational setup, reveal, discussion, voting, and result views.
+- `src/app/components/undercover/` — the saved-games menu, smart game orchestrator, and presentational setup, reveal, discussion, voting, and result views.
 - `src/app/components/shared/` — reusable presentational components for app cards, quiz cards, editable questions, answers, and presentation slides.
 - `src/app/data/` — bundled seed data for quizzes and Undercover word pairs.
 - `src/app/models/` and `src/app/types/` — domain models and form/UI types.
-- `src/app/services/` — bundled-data loading, browser persistence, and the Undercover settings store.
+- `src/app/services/` — bundled-data loading, browser persistence, and the Undercover settings and saved-games stores.
 - `src/app/utils/` — validators, data checks, game rules, and shared helpers.
 - `public/data/quizzes.json` — bundled starter quizzes.
 - `.github/copilot-instructions.md` — product and architecture requirements for future work.

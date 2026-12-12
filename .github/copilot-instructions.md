@@ -45,16 +45,20 @@ Save this prompt in an instructions file for further reference
 
 ## Hub and Undercover extension
 
-Roundtable is a mobile-first collection, not only a quiz maker. The hub at `/` presents each app as a card with an icon and a short description; the quiz library lives at `/quizzes`, and the local pass-and-play party game Undercover lives at `/undercover`. Navigation back to the hub belongs in the single global page header: it shows the brand and an `All apps` link on every non-hub route, and hides that link on `/`. Do not duplicate `All apps` links inside the sub-apps. Each sub-app has its own toolbar for app-specific actions; Undercover's in-game toolbar contains only the `Undercover` label and the `Edit setup` button. Design and test for small touch screens first: large tap targets, sticky primary actions, and a layout that works one-handed with the device passed between players.
+Roundtable is a mobile-first collection, not only a quiz maker. The hub at `/` presents each app as a card with an icon and a short description; the quiz library lives at `/quizzes`, and the local pass-and-play party game Undercover lives at `/undercover`. The Undercover menu at `/undercover` lists saved games as cards plus a `New game` card; a fresh game uses `/undercover/new`, and each saved game keeps its own address at `/undercover/play/:id`. Navigation back to the hub belongs in the single global page header: it shows the brand and an `All apps` link on every non-hub route, and hides that link on `/`. Do not duplicate `All apps` links inside the sub-apps. Each sub-app has its own toolbar for app-specific actions; Undercover's in-game toolbar contains the `Undercover` label (a link back to the saved-games menu) and the `Edit setup` button. Design and test for small touch screens first: large tap targets, sticky primary actions, and a layout that works one-handed with the device passed between players.
 
-Add new apps as lazy standalone routes and link them from the hub with the shared `app-app-card` presentational component. Undercover keeps its rules and validation in `src/app/utils/undercover.utils.ts`, its bundled word pairs in `src/app/data/undercover-word-pairs.ts`, and its phase views under `src/app/components/undercover/`.
+Add new apps as lazy standalone routes and link them from the hub with the shared `app-app-card` presentational component. Undercover keeps its rules and validation in `src/app/utils/undercover.utils.ts`, its bundled word pairs under `src/app/data/word-pairs/` (one file per category, aggregated by `src/app/data/undercover-word-pairs.ts`), and its phase views under `src/app/components/undercover/`.
 
 Undercover product rules to preserve:
 
 - Civilians share one word, Undercover players get a similar word, and Mr White gets no word and must bluff.
+- The device is passed in seating order (Player 1, then Player 2, and so on), never in a shuffled order.
+- There are ten word categories with 200 pairs each, plus `Any category` (first in the list) which draws from all of them. Every pair and every word must stay unique within its category.
+- Each pair is translated per language: English and Romanian. Keep the `en` and `ro` strings for an id aligned; word data lives in matching `*.ts` and `*.ro.ts` files under `src/app/data/word-pairs/`.
+- Each discussion round suggests a random starter. By default Mr White is excluded; the `Mr White can start` setting (off by default) allows Mr White to be picked too.
 - Player count is unlimited with a minimum of three. Undercover and Mr White have independent steppers; the only limit is that at least one civilian must remain. Do not add per-role caps beyond that civilian constraint.
 - Voting reveals a player's role but never a civilian's word ("Their word stays hidden."). The game continues until all impostors are found or impostors reach parity with civilians; only the final result reveals every role and word.
-- Editing the setup mid-game must preserve player names, role counts and category, and `Back to game` must restore the exact phase that was left.
-- Only the last setup is persisted locally; games themselves are ephemeral.
+- Editing the setup mid-game must preserve player names, role counts, category, language and the Mr White starter option, and `Back to game` must restore the exact phase that was left.
+- Persist every active game locally (phase, players and words, reveal position, round, starter, elimination, winner and setup) and resume it from `/undercover/play/:id` after a reload. Support several saved games in parallel via the menu at `/undercover`, each resumable and deletable; `New game` on the result screen deletes that game and opens fresh setup. The last setup is remembered as well.
 
 Keep the same restrained visual direction across every app: warm off-white and forest/clay accents, Georgia headings, Inter body text, hairline borders, and no gradients.

@@ -1,10 +1,11 @@
 import { InjectionToken } from '@angular/core';
 import type {
+  LocalizedWordPair,
   UndercoverPlayer,
   UndercoverRole,
   UndercoverWinner,
   WinEvaluation,
-  WordPair,
+  WordTranslation,
 } from '../models/undercover.model';
 import { ANY_CATEGORY } from '../data/undercover-word-pairs';
 
@@ -93,10 +94,10 @@ export function clampRoleCount(count: number, playerCount: number, otherCount: n
 }
 
 export function pickWordPair(
-  pairs: readonly WordPair[],
+  pairs: readonly LocalizedWordPair[],
   category: string,
   rng: Rng = defaultRng,
-): WordPair | null {
+): LocalizedWordPair | null {
   const pool =
     category === ANY_CATEGORY ? [...pairs] : pairs.filter((pair) => pair.category === category);
   const candidates = pool.length > 0 ? pool : [...pairs];
@@ -110,7 +111,7 @@ export function assignRoles(
   playerNames: readonly string[],
   undercoverCount: number,
   mrWhiteCount: number,
-  pair: WordPair,
+  words: WordTranslation,
   rng: Rng = defaultRng,
 ): UndercoverPlayer[] {
   const shuffledIndexes = shuffle(
@@ -128,7 +129,8 @@ export function assignRoles(
       : mrWhiteIndexes.has(index)
         ? 'mr-white'
         : 'civilian';
-    const word = role === 'undercover' ? pair.undercover : role === 'civilian' ? pair.civilian : '';
+    const word =
+      role === 'undercover' ? words.undercover : role === 'civilian' ? words.civilian : '';
     return {
       id: `player-${index + 1}`,
       name: normalizePlayerName(name),
@@ -154,8 +156,17 @@ export function roleLabel(role: UndercoverRole): 'Civilian' | 'Undercover' | 'Mr
   }
 }
 
-export function pickStarterId(players: readonly UndercoverPlayer[], rng: Rng = defaultRng): string {
-  const starters = shuffle(players, rng);
+export function pickStarterId(
+  players: readonly UndercoverPlayer[],
+  allowMrWhite = true,
+  rng: Rng = defaultRng,
+): string {
+  const candidates = allowMrWhite
+    ? [...players]
+    : players.filter((player) => player.role !== 'mr-white');
+  // If only Mr White is left standing, fall back to the full list rather than
+  // returning no starter at all.
+  const starters = shuffle(candidates.length > 0 ? candidates : [...players], rng);
   return starters[0]?.id ?? '';
 }
 

@@ -108,6 +108,30 @@
         </select>
       </div>
 
+      <div class="field-block">
+        <label for="word-language">Word language</label>
+        <select id="word-language" class="select-control" (change)="onLanguageChange($event)">
+          @for (option of languages(); track option.value) {
+            <option [value]="option.value" [selected]="option.value === language()">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <label class="toggle-block">
+        <input
+          type="checkbox"
+          aria-label="Mr White can start"
+          [checked]="mrWhiteCanStart()"
+          (change)="onMrWhiteCanStartChange($event)"
+        />
+        <span class="toggle-copy">
+          <span class="toggle-title">Mr White can start</span>
+          <span class="toggle-hint">Allow Mr White to be picked as the discussion starter.</span>
+        </span>
+      </label>
+
       <p class="hint">{{ hint() }}</p>
       @if (validationMessage(); as message) {
         <p class="validation-message" role="status">{{ message }}</p>

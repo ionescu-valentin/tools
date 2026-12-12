@@ -20,10 +20,23 @@
 }
 
 .undercover-app-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--ink);
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 1.1rem;
   font-weight: 700;
+  text-decoration: none;
+}
+
+.undercover-app-label:hover {
+  color: var(--clay);
+}
+
+.undercover-app-label:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 2px;
 }
 
 .undercover-topbar button {

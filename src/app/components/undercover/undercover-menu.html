@@ -1,0 +1,42 @@
+<section class="undercover-menu" aria-labelledby="undercover-menu-title">
+  <header class="menu-heading">
+    <p class="eyebrow">UNDERCOVER</p>
+    <h1 id="undercover-menu-title">Your games.</h1>
+    <p class="tagline">Pick up where you left off, or start a fresh round.</p>
+  </header>
+
+  <div class="game-list">
+    @if (games().length === 0) {
+      <p class="empty-state">No saved games yet.</p>
+    }
+
+    @for (game of games(); track game.id) {
+      <article class="saved-game-card">
+        <a class="saved-game-link" [routerLink]="['/undercover/play', game.id]">
+          <span class="saved-game-title">{{ gameTitle(game) }}</span>
+          <span class="saved-game-status">{{ gameStatus(game) }}</span>
+          <span class="saved-game-details">
+            <span class="saved-game-meta">{{ gameMeta(game) }}</span>
+            <span class="saved-game-updated">{{ updatedLabel(game) }}</span>
+          </span>
+        </a>
+        <button
+          class="saved-game-delete"
+          type="button"
+          [attr.aria-label]="'Delete game'"
+          (click)="deleteGame(game.id, $event)"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </article>
+    }
+
+    <a class="new-game-card" routerLink="/undercover/new">
+      <span class="new-game-mark" aria-hidden="true">+</span>
+      <span class="new-game-copy">
+        <span class="new-game-title">New game</span>
+        <span class="new-game-hint">Set up players and start from scratch.</span>
+      </span>
+    </a>
+  </div>
+</section>

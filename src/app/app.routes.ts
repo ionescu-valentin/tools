@@ -51,6 +51,18 @@ export const routes: Routes = [
   {
     path: 'undercover',
     loadComponent: () =>
+      import('./components/undercover/undercover-menu').then((module) => module.UndercoverMenu),
+    title: 'Undercover — Roundtable',
+  },
+  {
+    path: 'undercover/new',
+    loadComponent: () =>
+      import('./components/undercover/undercover-game').then((module) => module.UndercoverGame),
+    title: 'New Undercover game — Roundtable',
+  },
+  {
+    path: 'undercover/play/:id',
+    loadComponent: () =>
       import('./components/undercover/undercover-game').then((module) => module.UndercoverGame),
     title: 'Undercover — Roundtable',
   },

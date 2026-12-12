@@ -1,5 +1,6 @@
 import { applyEach, maxLength, schema, validate } from '@angular/forms/signals';
 import { ANY_CATEGORY } from '../data/undercover-word-pairs';
+import type { UndercoverLanguage } from '../models/undercover.model';
 import type {
   UndercoverPlayerNameFormData,
   UndercoverSetupFormData,
@@ -23,6 +24,8 @@ export function createUndercoverSetupFormData(
   undercoverCount = 1,
   mrWhiteCount = 0,
   category = ANY_CATEGORY,
+  language: UndercoverLanguage = 'en',
+  mrWhiteCanStart = false,
 ): UndercoverSetupFormData {
   const names =
     playerNames.length > 0
@@ -36,6 +39,8 @@ export function createUndercoverSetupFormData(
     undercoverCount: clampedUndercover,
     mrWhiteCount: clampedMrWhite,
     category,
+    language,
+    mrWhiteCanStart,
   };
 }
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { UNDERCOVER_CATEGORIES } from '../data/undercover-word-pairs';
-import type { UndercoverStoredSettings } from '../models/undercover.model';
+import { ANY_CATEGORY, UNDERCOVER_CATEGORIES } from '../data/undercover-word-pairs';
+import type { UndercoverLanguage, UndercoverStoredSettings } from '../models/undercover.model';
 import {
   MIN_PLAYERS,
   validatePlayerNames,
@@ -8,6 +8,8 @@ import {
 } from '../utils/undercover.utils';
 
 const SETTINGS_KEY = 'roundtable.undercover.settings.v2';
+// A brief build shipped the pool as "Random category"; keep those settings working.
+const LEGACY_CATEGORY = 'Random category';
 
 @Injectable({ providedIn: 'root' })
 export class UndercoverSettingsService {
@@ -23,6 +25,9 @@ export class UndercoverSettingsService {
       }
 
       const value = parsed as Record<string, unknown>;
+      const category =
+        value['category'] === LEGACY_CATEGORY ? ANY_CATEGORY : value['category'];
+      const language: UndercoverLanguage = value['language'] === 'ro' ? 'ro' : 'en';
       if (
         !Array.isArray(value['playerNames']) ||
         !value['playerNames'].every((name): name is string => typeof name === 'string') ||
@@ -34,8 +39,8 @@ export class UndercoverSettingsService {
           value['mrWhiteCount'] as number,
           value['playerNames'].length,
         ) !== null ||
-        typeof value['category'] !== 'string' ||
-        !UNDERCOVER_CATEGORIES.includes(value['category'])
+        typeof category !== 'string' ||
+        !UNDERCOVER_CATEGORIES.includes(category)
       ) {
         return null;
       }
@@ -44,7 +49,9 @@ export class UndercoverSettingsService {
         playerNames: [...value['playerNames']],
         undercoverCount: value['undercoverCount'] as number,
         mrWhiteCount: value['mrWhiteCount'] as number,
-        category: value['category'],
+        category,
+        language,
+        mrWhiteCanStart: value['mrWhiteCanStart'] === true,
       };
     } catch {
       return null;

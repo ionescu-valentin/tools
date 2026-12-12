@@ -1,56 +1,74 @@
-import type { WordPair } from '../models/undercover.model';
+import type {
+  LocalizedWordPair,
+  UndercoverLanguage,
+  WordPair,
+} from '../models/undercover.model';
+import { ANIMALS_PAIRS } from './word-pairs/animals';
+import { ANIMALS_PAIRS_RO } from './word-pairs/animals.ro';
+import { AT_HOME_PAIRS } from './word-pairs/at-home';
+import { AT_HOME_PAIRS_RO } from './word-pairs/at-home.ro';
+import { EVERYDAY_LIFE_PAIRS } from './word-pairs/everyday-life';
+import { EVERYDAY_LIFE_PAIRS_RO } from './word-pairs/everyday-life.ro';
+import { FOOD_AND_DRINK_PAIRS } from './word-pairs/food-and-drink';
+import { FOOD_AND_DRINK_PAIRS_RO } from './word-pairs/food-and-drink.ro';
+import { MOVIES_AND_TV_PAIRS } from './word-pairs/movies-and-tv';
+import { MOVIES_AND_TV_PAIRS_RO } from './word-pairs/movies-and-tv.ro';
+import { MUSIC_PAIRS } from './word-pairs/music';
+import { MUSIC_PAIRS_RO } from './word-pairs/music.ro';
+import { OUTDOORS_PAIRS } from './word-pairs/outdoors';
+import { OUTDOORS_PAIRS_RO } from './word-pairs/outdoors.ro';
+import { SPORTS_PAIRS } from './word-pairs/sports';
+import { SPORTS_PAIRS_RO } from './word-pairs/sports.ro';
+import { TRAVEL_PAIRS } from './word-pairs/travel';
+import { TRAVEL_PAIRS_RO } from './word-pairs/travel.ro';
+import { WORK_AND_SCHOOL_PAIRS } from './word-pairs/work-and-school';
+import { WORK_AND_SCHOOL_PAIRS_RO } from './word-pairs/work-and-school.ro';
 
 export const ANY_CATEGORY = 'Any category';
 
-export const UNDERCOVER_WORD_PAIRS: readonly WordPair[] = [
-  { id: 'food-01', category: 'Food & drink', civilian: 'Coffee', undercover: 'Tea' },
-  { id: 'food-02', category: 'Food & drink', civilian: 'Pizza', undercover: 'Burger' },
-  { id: 'food-03', category: 'Food & drink', civilian: 'Pancake', undercover: 'Waffle' },
-  { id: 'food-04', category: 'Food & drink', civilian: 'Ice cream', undercover: 'Yogurt' },
-  { id: 'food-05', category: 'Food & drink', civilian: 'Popcorn', undercover: 'Nachos' },
-  { id: 'food-06', category: 'Food & drink', civilian: 'Lemon', undercover: 'Lime' },
-  { id: 'food-07', category: 'Food & drink', civilian: 'Soup', undercover: 'Stew' },
-  { id: 'food-08', category: 'Food & drink', civilian: 'Honey', undercover: 'Jam' },
-  { id: 'outdoors-01', category: 'Outdoors', civilian: 'Beach', undercover: 'Desert' },
-  { id: 'outdoors-02', category: 'Outdoors', civilian: 'Mountain', undercover: 'Hill' },
-  { id: 'outdoors-03', category: 'Outdoors', civilian: 'Forest', undercover: 'Park' },
-  { id: 'outdoors-04', category: 'Outdoors', civilian: 'River', undercover: 'Stream' },
-  { id: 'outdoors-05', category: 'Outdoors', civilian: 'Camping', undercover: 'Picnic' },
-  { id: 'outdoors-06', category: 'Outdoors', civilian: 'Snow', undercover: 'Rain' },
-  { id: 'outdoors-07', category: 'Outdoors', civilian: 'Sunrise', undercover: 'Sunset' },
-  { id: 'outdoors-08', category: 'Outdoors', civilian: 'Kite', undercover: 'Balloon' },
-  { id: 'everyday-01', category: 'Everyday life', civilian: 'Library', undercover: 'Bookshop' },
-  { id: 'everyday-02', category: 'Everyday life', civilian: 'Cinema', undercover: 'Theatre' },
-  { id: 'everyday-03', category: 'Everyday life', civilian: 'Bus', undercover: 'Train' },
-  { id: 'everyday-04', category: 'Everyday life', civilian: 'Umbrella', undercover: 'Raincoat' },
-  { id: 'everyday-05', category: 'Everyday life', civilian: 'Pencil', undercover: 'Pen' },
-  { id: 'everyday-06', category: 'Everyday life', civilian: 'Newspaper', undercover: 'Magazine' },
-  { id: 'everyday-07', category: 'Everyday life', civilian: 'Alarm', undercover: 'Clock' },
-  { id: 'everyday-08', category: 'Everyday life', civilian: 'Elevator', undercover: 'Stairs' },
-  { id: 'animals-01', category: 'Animals', civilian: 'Cat', undercover: 'Dog' },
-  { id: 'animals-02', category: 'Animals', civilian: 'Lion', undercover: 'Tiger' },
-  { id: 'animals-03', category: 'Animals', civilian: 'Dolphin', undercover: 'Whale' },
-  { id: 'animals-04', category: 'Animals', civilian: 'Rabbit', undercover: 'Hare' },
-  { id: 'animals-05', category: 'Animals', civilian: 'Turtle', undercover: 'Frog' },
-  { id: 'animals-06', category: 'Animals', civilian: 'Owl', undercover: 'Eagle' },
-  { id: 'animals-07', category: 'Animals', civilian: 'Sheep', undercover: 'Goat' },
-  { id: 'animals-08', category: 'Animals', civilian: 'Horse', undercover: 'Zebra' },
-  { id: 'travel-01', category: 'Travel', civilian: 'Airport', undercover: 'Station' },
-  { id: 'travel-02', category: 'Travel', civilian: 'Suitcase', undercover: 'Backpack' },
-  { id: 'travel-03', category: 'Travel', civilian: 'Map', undercover: 'Compass' },
-  { id: 'travel-04', category: 'Travel', civilian: 'Hotel', undercover: 'Campsite' },
-  { id: 'travel-05', category: 'Travel', civilian: 'Passport', undercover: 'Ticket' },
-  { id: 'travel-06', category: 'Travel', civilian: 'Cruise', undercover: 'Flight' },
-  { id: 'travel-07', category: 'Travel', civilian: 'Postcard', undercover: 'Souvenir' },
-  { id: 'travel-08', category: 'Travel', civilian: 'Taxi', undercover: 'Subway' },
-  { id: 'home-01', category: 'At home', civilian: 'Sofa', undercover: 'Bed' },
-  { id: 'home-02', category: 'At home', civilian: 'Kitchen', undercover: 'Bathroom' },
-  { id: 'home-03', category: 'At home', civilian: 'Broom', undercover: 'Mop' },
-  { id: 'home-04', category: 'At home', civilian: 'Lamp', undercover: 'Candle' },
-  { id: 'home-05', category: 'At home', civilian: 'Mirror', undercover: 'Window' },
-  { id: 'home-06', category: 'At home', civilian: 'Chair', undercover: 'Stool' },
-  { id: 'home-07', category: 'At home', civilian: 'Plate', undercover: 'Bowl' },
-  { id: 'home-08', category: 'At home', civilian: 'Curtain', undercover: 'Blind' },
+export interface UndercoverLanguageOption {
+  value: UndercoverLanguage;
+  label: string;
+}
+
+export const UNDERCOVER_LANGUAGES: readonly UndercoverLanguageOption[] = [
+  { value: 'en', label: 'English' },
+  { value: 'ro', label: 'Română' },
+];
+
+/**
+ * Pair an English category file with its Romanian translation. Matching by id
+ * keeps the two lists in step even if one is edited later; any pair without a
+ * translation falls back to English instead of breaking the game.
+ */
+function localize(
+  english: readonly WordPair[],
+  romanian: readonly WordPair[],
+): LocalizedWordPair[] {
+  const romanianById = new Map(romanian.map((pair) => [pair.id, pair]));
+  return english.map((pair) => {
+    const translation = romanianById.get(pair.id) ?? pair;
+    return {
+      id: pair.id,
+      category: pair.category,
+      en: { civilian: pair.civilian, undercover: pair.undercover },
+      ro: { civilian: translation.civilian, undercover: translation.undercover },
+    };
+  });
+}
+
+/** Every word pair in every language. Each category contributes 200 pairs. */
+export const UNDERCOVER_WORD_PAIRS: readonly LocalizedWordPair[] = [
+  ...localize(FOOD_AND_DRINK_PAIRS, FOOD_AND_DRINK_PAIRS_RO),
+  ...localize(OUTDOORS_PAIRS, OUTDOORS_PAIRS_RO),
+  ...localize(EVERYDAY_LIFE_PAIRS, EVERYDAY_LIFE_PAIRS_RO),
+  ...localize(ANIMALS_PAIRS, ANIMALS_PAIRS_RO),
+  ...localize(TRAVEL_PAIRS, TRAVEL_PAIRS_RO),
+  ...localize(AT_HOME_PAIRS, AT_HOME_PAIRS_RO),
+  ...localize(SPORTS_PAIRS, SPORTS_PAIRS_RO),
+  ...localize(MOVIES_AND_TV_PAIRS, MOVIES_AND_TV_PAIRS_RO),
+  ...localize(MUSIC_PAIRS, MUSIC_PAIRS_RO),
+  ...localize(WORK_AND_SCHOOL_PAIRS, WORK_AND_SCHOOL_PAIRS_RO),
 ];
 
 export const UNDERCOVER_CATEGORIES: readonly string[] = [

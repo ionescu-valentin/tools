@@ -19,7 +19,7 @@ async function useDeterministicRandom(page: Page): Promise<void> {
 }
 
 async function startFourPlayerGame(page: Page): Promise<void> {
-  await page.goto('/undercover');
+  await page.goto('/undercover/new');
   for (const [index, name] of FOUR_PLAYER_NAMES.entries()) {
     await page.getByRole('textbox', { name: `Player ${index + 1} name` }).fill(name);
   }
@@ -29,11 +29,12 @@ async function startFourPlayerGame(page: Page): Promise<void> {
 
 /**
  * Six players, one Undercover and one Mr White, with rng forced to 0.
- * Shuffle then maps player indexes to [1, 2, 3, 4, 5, 0], so Player 2 is the
- * Undercover, Player 3 is Mr White, and the reveal starts with Player 2.
+ * Role assignment shuffles player indexes to [1, 2, 3, 4, 5, 0], so Player 2 is
+ * the Undercover and Player 3 is Mr White. The word is passed in seating order,
+ * so the reveal always starts with Player 1.
  */
 async function startSixPlayerGameWithMrWhite(page: Page): Promise<void> {
-  await page.goto('/undercover');
+  await page.goto('/undercover/new');
   await useDeterministicRandom(page);
 
   await expect(page.getByRole('textbox', { name: 'Player 4 name' })).toBeVisible();
@@ -71,25 +72,36 @@ async function revealEveryWord(page: Page, names: readonly string[]): Promise<vo
   }
 }
 
-/** Reveal all six deterministic players, asserting each role and word exactly. */
+/**
+ * Reveal all six deterministic players in seating order, asserting each role
+ * and word exactly. Word order is Player 1..6; Player 2 is the Undercover and
+ * Player 3 is Mr White, so roles must not follow the seating order.
+ */
 async function revealSixDeterministicPlayers(page: Page): Promise<void> {
   await expect(page.getByText('Word 1 of 6')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pass to Player 1' })).toBeVisible();
+  await page.getByRole('button', { name: /show my word/i }).click();
+  await expect(page.getByRole('heading', { name: 'Your secret word' })).toBeVisible();
+  await expect(page.locator('.secret-word')).toHaveText('Coffee');
+  await page.getByRole('button', { name: /pass on/i }).click();
+
+  await expect(page.getByText('Word 2 of 6')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Pass to Player 2' })).toBeVisible();
   await page.getByRole('button', { name: /show my word/i }).click();
   await expect(page.getByRole('heading', { name: 'Your secret word' })).toBeVisible();
   await expect(page.locator('.secret-word')).toHaveText('Tea');
   await page.getByRole('button', { name: /pass on/i }).click();
 
-  await expect(page.getByText('Word 2 of 6')).toBeVisible();
+  await expect(page.getByText('Word 3 of 6')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Pass to Player 3' })).toBeVisible();
   await page.getByRole('button', { name: /show my word/i }).click();
   await expect(page.getByRole('heading', { name: 'You are Mr White' })).toBeVisible();
   await expect(page.locator('.secret-word')).toHaveCount(0);
   await page.getByRole('button', { name: /pass on/i }).click();
 
-  // The remaining four players are civilians and all share the same word.
-  for (const [index, name] of ['Player 4', 'Player 5', 'Player 6', 'Player 1'].entries()) {
-    await expect(page.getByText(`Word ${index + 3} of 6`)).toBeVisible();
+  // The remaining three players are civilians and all share the same word.
+  for (const [index, name] of ['Player 4', 'Player 5', 'Player 6'].entries()) {
+    await expect(page.getByText(`Word ${index + 4} of 6`)).toBeVisible();
     await expect(page.getByRole('heading', { name: `Pass to ${name}` })).toBeVisible();
     await page.getByRole('button', { name: /show my word/i }).click();
     await expect(page.getByRole('heading', { name: 'Your secret word' })).toBeVisible();
@@ -120,12 +132,14 @@ async function playUntilResult(page: Page): Promise<void> {
   throw new Error('The result screen was not reached within 10 rounds.');
 }
 
-/** Navigation lives in the global banner; the in-game toolbar has only its own actions. */
+/** Navigation lives in the global banner; the in-game toolbar has its own actions. */
 async function expectInGameToolbar(page: Page): Promise<void> {
   const toolbar = page.locator('app-undercover-game header');
-  await expect(toolbar).toContainText('Undercover');
+  const label = toolbar.getByRole('link', { name: 'Undercover', exact: true });
+  await expect(label).toBeVisible();
+  await expect(label).toHaveAttribute('href', '/undercover');
   await expect(toolbar.getByRole('button', { name: 'Edit setup' })).toBeVisible();
-  await expect(toolbar.getByRole('link')).toHaveCount(0);
+  await expect(toolbar.getByRole('link')).toHaveCount(1);
   await expect(
     page.getByRole('banner').getByRole('link', { name: 'All apps', exact: true }),
   ).toBeVisible();
@@ -171,9 +185,14 @@ test.describe('hub and Undercover', () => {
 
     await page.getByRole('link', { name: /play undercover/i }).click();
     await expect(page).toHaveURL(/\/undercover$/);
-    await expect(page.getByRole('heading', { name: 'Gather around.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Your games.' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /new game/i })).toBeVisible();
     await expect(globalHeader.getByRole('link', { name: 'All apps', exact: true })).toBeVisible();
     await expect(page.locator('main').getByRole('link', { name: /all apps/i })).toHaveCount(0);
+
+    await page.getByRole('link', { name: /new game/i }).click();
+    await expect(page).toHaveURL(/\/undercover\/new$/);
+    await expect(page.getByRole('heading', { name: 'Gather around.' })).toBeVisible();
   });
 
   test('six players with Mr White reveal exact roles and reach discussion', async ({ page }) => {
@@ -183,6 +202,105 @@ test.describe('hub and Undercover', () => {
 
     await expect(page.getByText(/starts the questions/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /end discussion & vote/i })).toBeVisible();
+  });
+
+  test('the in-game Undercover label returns to the saved-games list', async ({ page }) => {
+    await startFourPlayerGame(page);
+    await expect(page.getByRole('heading', { name: 'Pass to Ada' })).toBeVisible();
+
+    await page
+      .locator('app-undercover-game header')
+      .getByRole('link', { name: 'Undercover', exact: true })
+      .click();
+
+    await expect(page).toHaveURL(/\/undercover$/);
+    await expect(page.getByRole('heading', { name: 'Your games.' })).toBeVisible();
+    await expect(page.locator('.saved-game-card')).toHaveCount(1);
+  });
+
+  test('setup defaults to any category, English words, and Mr White not starting', async ({
+    page,
+  }) => {
+    await page.goto('/undercover/new');
+
+    const category = page.getByLabel('Word category');
+    await expect(category).toHaveValue('Any category');
+    await expect(category.locator('option')).toHaveCount(11);
+    await expect(category.locator('option').first()).toHaveText('Any category');
+    await expect(category.locator('option').nth(1)).toHaveText('Food & drink');
+
+    await expect(page.getByLabel('Word language')).toHaveValue('en');
+    await expect(page.getByRole('checkbox', { name: 'Mr White can start' })).not.toBeChecked();
+  });
+
+  test('plays in Romanian and remembers the language', async ({ page }) => {
+    await page.goto('/undercover/new');
+    await useDeterministicRandom(page);
+
+    const language = page.getByLabel('Word language');
+    await expect(language).toHaveValue('en');
+    await language.selectOption('ro');
+    await expect(language).toHaveValue('ro');
+
+    for (const [index, name] of FOUR_PLAYER_NAMES.entries()) {
+      await page.getByRole('textbox', { name: `Player ${index + 1} name` }).fill(name);
+    }
+    await page.getByRole('button', { name: 'Start game' }).click();
+
+    // rng 0 picks food-001: Cafea for civilians, Ceai for the undercover.
+    // Roles land on Ben (undercover); the device still passes in seating order.
+    await expect(page.getByText('Word 1 of 4')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pass to Ada' })).toBeVisible();
+    await page.getByRole('button', { name: /show my word/i }).click();
+    await expect(page.locator('.secret-word')).toHaveText('Cafea');
+    await page.getByRole('button', { name: /pass on/i }).click();
+
+    await expect(page.getByRole('heading', { name: 'Pass to Ben' })).toBeVisible();
+    await page.getByRole('button', { name: /show my word/i }).click();
+    await expect(page.locator('.secret-word')).toHaveText('Ceai');
+    await page.getByRole('button', { name: /pass on/i }).click();
+
+    // The reload resumes the game in the same language rather than resetting.
+    await page.reload();
+    await expect(page.getByText('Word 3 of 4')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pass to Cleo' })).toBeVisible();
+    await page.getByRole('button', { name: /show my word/i }).click();
+    await expect(page.locator('.secret-word')).toHaveText('Cafea');
+
+    // The setup snapshot also still remembers the chosen language.
+    await page.getByRole('button', { name: 'Edit setup' }).click();
+    await expect(page.getByLabel('Word language')).toHaveValue('ro');
+    await expect(page.getByLabel('Word category')).toHaveValue('Any category');
+  });
+
+  test('Mr White is only suggested as starter when the option is enabled', async ({ page }) => {
+    await startSixPlayerGameWithMrWhite(page);
+    await revealSixDeterministicPlayers(page);
+
+    // Round 1: Player 3 is Mr White, so the suggestion is Player 2 either way.
+    await expect(page.getByText('Player 2 starts the questions.')).toBeVisible();
+    await page.getByRole('button', { name: /end discussion & vote/i }).click();
+    await page.getByRole('button', { name: 'Player 1', exact: true }).click();
+    await page.getByRole('button', { name: 'Eliminate Player 1' }).click();
+    await page.getByRole('button', { name: 'Continue to next round' }).click();
+
+    // Alive: Players 2-6. With Mr White excluded the random pick is Player 4.
+    await expect(page.getByText('Player 4 starts the questions.')).toBeVisible();
+
+    // Enable the option and start again; the same path now picks Mr White.
+    await page.getByRole('button', { name: 'Edit setup' }).click();
+    const toggle = page.getByRole('checkbox', { name: 'Mr White can start' });
+    await expect(toggle).not.toBeChecked();
+    await toggle.check();
+    await expect(toggle).toBeChecked();
+    await page.getByRole('button', { name: 'Start game' }).click();
+    await revealSixDeterministicPlayers(page);
+
+    await page.getByRole('button', { name: /end discussion & vote/i }).click();
+    await page.getByRole('button', { name: 'Player 1', exact: true }).click();
+    await page.getByRole('button', { name: 'Eliminate Player 1' }).click();
+    await page.getByRole('button', { name: 'Continue to next round' }).click();
+    await expect(page.getByText('Player 3 starts the questions.')).toBeVisible();
   });
 
   test('editing setup mid-game keeps names and restores the exact phase', async ({ page }) => {
@@ -214,7 +332,7 @@ test.describe('hub and Undercover', () => {
     await useDeterministicRandom(page);
     await page.getByRole('button', { name: 'Start game' }).click();
     await expect(page.getByText('Word 1 of 6')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Pass to Player 2' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pass to Player 1' })).toBeVisible();
 
     // The edited category and all six names survive the restart.
     await page.getByRole('button', { name: 'Edit setup' }).click();
@@ -224,6 +342,61 @@ test.describe('hub and Undercover', () => {
         name,
       );
     }
+  });
+
+  test('an in-progress game resumes after reload and a hub detour', async ({ page }) => {
+    await startSixPlayerGameWithMrWhite(page);
+    await revealSixDeterministicPlayers(page);
+    await expect(page.getByText('Player 2 starts the questions.')).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Talk it through.' })).toBeVisible();
+    await expect(page.getByText('Round 1', { exact: true })).toBeVisible();
+    await expect(page.getByText('Player 2 starts the questions.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Gather around.' })).toHaveCount(0);
+
+    // Reload in the middle of a voting reveal keeps the elimination on screen.
+    await page.getByRole('button', { name: /end discussion & vote/i }).click();
+    await page.getByRole('button', { name: 'Player 1', exact: true }).click();
+    await page.getByRole('button', { name: 'Eliminate Player 1' }).click();
+    await expect(page.locator('app-undercover-voting')).toContainText('Player 1 was a civilian.');
+
+    await page.reload();
+    const voting = page.locator('app-undercover-voting');
+    await expect(voting).toContainText('Player 1 was a civilian.');
+    await page.getByRole('button', { name: 'Continue to next round' }).click();
+    await expect(page.getByText('Round 2', { exact: true })).toBeVisible();
+
+    // Leaving for the hub and coming back shows the saved game to resume.
+    await page.getByRole('banner').getByRole('link', { name: 'All apps', exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.getByRole('link', { name: /play undercover/i }).click();
+    const savedCard = page.locator('.saved-game-card').first();
+    await expect(savedCard).toBeVisible();
+    await expect(savedCard).toContainText('Round 2');
+    await savedCard.getByRole('link').click();
+    await expect(page.getByText('Round 2', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Talk it through.' })).toBeVisible();
+  });
+
+  test('a reload during reveal keeps the current player and hides the word', async ({ page }) => {
+    await startSixPlayerGameWithMrWhite(page);
+    await expect(page.getByRole('heading', { name: 'Pass to Player 1' })).toBeVisible();
+    await page.getByRole('button', { name: /show my word/i }).click();
+    await expect(page.locator('.secret-word')).toHaveText('Coffee');
+
+    await page.reload();
+    await expect(page.getByText('Word 1 of 6')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pass to Player 1' })).toBeVisible();
+    await expect(page.locator('.secret-word')).toHaveCount(0);
+
+    // The resume point follows the reveal index, not just the phase.
+    await page.getByRole('button', { name: /show my word/i }).click();
+    await page.getByRole('button', { name: /pass on/i }).click();
+    await expect(page.getByRole('heading', { name: 'Pass to Player 2' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByText('Word 2 of 6')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pass to Player 2' })).toBeVisible();
   });
 
   test('hides eliminated civilians words, continues rounds, and reveals every role', async ({
@@ -318,6 +491,7 @@ test.describe('hub and Undercover', () => {
     await playUntilResult(page);
 
     await page.getByRole('button', { name: 'New game' }).click();
+    await expect(page).toHaveURL(/\/undercover\/new$/);
     await expect(page.getByRole('heading', { name: 'Gather around.' })).toBeVisible();
     for (const [index, name] of FOUR_PLAYER_NAMES.entries()) {
       await expect(page.getByRole('textbox', { name: `Player ${index + 1} name` })).toHaveValue(
@@ -325,5 +499,86 @@ test.describe('hub and Undercover', () => {
       );
     }
     await expect(page.getByRole('button', { name: 'Start game' })).toBeEnabled();
+
+    // New game discards this save, so a reload lands back on fresh setup.
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Gather around.' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Back to game' })).toHaveCount(0);
+    await expect(page.getByText(/Word \d of \d/)).toHaveCount(0);
+  });
+
+  test('saves several games in parallel and deletes one on demand', async ({ page }) => {
+    await page.goto('/undercover');
+    await expect(page.getByRole('heading', { name: 'Your games.' })).toBeVisible();
+    await expect(page.getByText('No saved games yet.')).toBeVisible();
+    await expect(page.locator('.saved-game-card')).toHaveCount(0);
+
+    // First game.
+    await page.getByRole('link', { name: /new game/i }).click();
+    await expect(page).toHaveURL(/\/undercover\/new$/);
+    await page.getByRole('button', { name: 'Start game' }).click();
+    await expect(page).toHaveURL(/\/undercover\/play\/[^/]+$/);
+    const firstGameUrl = page.url();
+
+    // Second game, started without touching the first one.
+    await page.getByRole('banner').getByRole('link', { name: 'All apps', exact: true }).click();
+    await page.getByRole('link', { name: /play undercover/i }).click();
+    await expect(page.getByRole('heading', { name: 'Your games.' })).toBeVisible();
+    await expect(page.locator('.saved-game-card')).toHaveCount(1);
+    await page.getByRole('link', { name: /new game/i }).click();
+    await expect(page).toHaveURL(/\/undercover\/new$/);
+    await page.getByRole('button', { name: 'Start game' }).click();
+    await expect(page).toHaveURL(/\/undercover\/play\/[^/]+$/);
+    expect(page.url()).not.toBe(firstGameUrl);
+
+    // Both games appear on the menu.
+    await page.getByRole('banner').getByRole('link', { name: 'All apps', exact: true }).click();
+    await page.getByRole('link', { name: /play undercover/i }).click();
+    const cards = page.locator('.saved-game-card');
+    await expect(cards).toHaveCount(2);
+
+    // Deleting stays on the menu and leaves the other game intact.
+    await cards.first().getByRole('button', { name: 'Delete game' }).click();
+    await expect(cards).toHaveCount(1);
+    await expect(page).toHaveURL(/\/undercover$/);
+
+    await page.reload();
+    await expect(page.locator('.saved-game-card')).toHaveCount(1);
+
+    // The surviving card still resumes its game.
+    await page.locator('.saved-game-card').first().getByRole('link').click();
+    await expect(page).toHaveURL(/\/undercover\/play\/[^/]+$/);
+    await expect(
+      page.getByRole('button', { name: /show my word|end discussion & vote/i }),
+    ).toBeVisible();
+  });
+
+  test('imports a game saved by the previous single-game build', async ({ page }) => {
+    await page.goto('/undercover/new');
+    await page.getByRole('button', { name: 'Start game' }).click();
+    await expect(page).toHaveURL(/\/undercover\/play\/[^/]+$/);
+
+    // Pretend the game was written by the earlier single-save build.
+    await page.evaluate(() => {
+      const file = JSON.parse(localStorage.getItem('roundtable.undercover.games.v1') ?? 'null');
+      localStorage.setItem(
+        'roundtable.undercover.game.v1',
+        JSON.stringify(file.games[0].snapshot),
+      );
+      localStorage.removeItem('roundtable.undercover.games.v1');
+    });
+
+    await page.goto('/undercover');
+    await expect(page.locator('.saved-game-card')).toHaveCount(1);
+
+    const storage = await page.evaluate(() => {
+      const file = JSON.parse(localStorage.getItem('roundtable.undercover.games.v1') ?? 'null');
+      return {
+        legacy: localStorage.getItem('roundtable.undercover.game.v1'),
+        games: file.games.length as number,
+      };
+    });
+    expect(storage.legacy).toBeNull();
+    expect(storage.games).toBe(1);
   });
 });

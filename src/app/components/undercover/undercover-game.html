@@ -1,7 +1,7 @@
 <section class="undercover-shell">
   @if (phase() !== 'setup') {
     <header class="undercover-topbar">
-      <span class="undercover-app-label">Undercover</span>
+      <a class="undercover-app-label" routerLink="/undercover">Undercover</a>
       <button matButton="outlined" type="button" (click)="editSetup()">Edit setup</button>
     </header>
   }
@@ -17,6 +17,9 @@
         [mrWhiteCount]="mrWhiteCount()"
         [category]="category()"
         [categories]="categories"
+        [language]="language()"
+        [languages]="languages"
+        [mrWhiteCanStart]="mrWhiteCanStart()"
         [hint]="hint"
         [validationMessage]="validationMessage()"
         [canRemovePlayer]="canRemovePlayer()"
@@ -27,6 +30,8 @@
         (undercoverCountChange)="setUndercoverCount($event)"
         (mrWhiteCountChange)="setMrWhiteCount($event)"
         (categoryChange)="setCategory($event)"
+        (languageChange)="setLanguage($event)"
+        (mrWhiteCanStartChange)="setMrWhiteCanStart($event)"
         (startGame)="startGame()"
         (resumeGame)="resumeGame()"
       />
