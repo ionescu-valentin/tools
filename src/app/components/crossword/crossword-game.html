@@ -1,0 +1,165 @@
+<section class="crossword-shell">
+  <header class="crossword-topbar">
+    <a class="crossword-app-label" routerLink="/crosswords">{{ i18n.t('crosswords.appLabel') }}</a>
+
+    <div class="topbar-stats">
+      <span class="stat">
+        <span class="stat-label">{{ i18n.t('crosswords.game.time') }}</span>
+        <span class="stat-value" role="timer">{{ timerLabel() }}</span>
+      </span>
+      <span class="stat">
+        <span class="stat-label">{{ i18n.t('crosswords.game.correct') }}</span>
+        <span class="stat-value">{{ solvedCount() }}/{{ puzzle().words.length }}</span>
+      </span>
+      @if (!finished()) {
+        <button matButton="outlined" type="button" (click)="togglePause()">
+          {{ paused() ? i18n.t('crosswords.game.resume') : i18n.t('crosswords.game.pause') }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (finished()) {
+    <section class="result-panel" aria-labelledby="crossword-result-title">
+      <p class="eyebrow">
+        {{ won() ? i18n.t('crosswords.game.completed') : i18n.t('crosswords.game.timeUp') }}
+      </p>
+      <h1 id="crossword-result-title">
+        {{
+          won()
+            ? i18n.t('crosswords.game.completeTitle')
+            : i18n.t('crosswords.game.timeUpTitle')
+        }}
+      </h1>
+      <p class="result-copy">
+        {{
+          i18n.t('crosswords.game.resultCopy', {
+            solved: solvedCount(),
+            total: puzzle().words.length,
+            time: elapsedLabel(),
+            hints: hintsUsed(),
+          })
+        }}
+      </p>
+      <div class="result-actions">
+        <button matButton="filled" type="button" (click)="playAgain()">
+          {{ i18n.t('crosswords.game.playAgain') }}
+        </button>
+        <button matButton="outlined" type="button" (click)="newPuzzle()">
+          {{ i18n.t('crosswords.game.newPuzzle') }}
+        </button>
+      </div>
+    </section>
+  } @else {
+    <div class="game-stage">
+      <app-crossword-board
+        [puzzle]="puzzle()"
+        [language]="language()"
+        [letters]="letters()"
+        [revealed]="revealed()"
+        [solvedWordIds]="solvedWordIds()"
+        [wrongWordIds]="wrongWordIds()"
+        [activeWordId]="activeWordId()"
+        [activeCellKey]="activeCellKey()"
+        (cellSelect)="selectCell($event)"
+        (wordSelect)="selectWord($event)"
+      />
+
+      <div class="clue-bar" role="status">
+        <span class="clue-bar-label">{{ i18n.t('crosswords.game.clue') }}</span>
+        <span class="clue-bar-text">
+          {{ activeWord()?.clue ?? i18n.t('crosswords.game.cluePrompt') }}
+        </span>
+      </div>
+
+      <button matButton="filled" type="button" class="check-button" (click)="checkAnswers()">
+        {{ i18n.t('crosswords.game.checkAnswers') }}
+      </button>
+
+      @if (checked() && !finished()) {
+        <p class="check-feedback" role="status">
+          {{
+            i18n.t('crosswords.game.feedback', {
+              count: solvedCount(),
+              total: puzzle().words.length,
+            })
+          }}
+          @if (solvedCount() < puzzle().words.length) {
+            {{ i18n.t('crosswords.game.feedbackHint') }}
+          }
+        </p>
+      }
+
+      <div class="game-controls">
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="hintsLeft() === 0"
+          (click)="revealHint()"
+        >
+          {{ i18n.t('crosswords.game.hint', { count: hintsLeft() }) }}
+        </button>
+        <button matButton="text" type="button" (click)="toggleKeyboard()">
+          {{
+            keyboardMode()
+              ? i18n.t('crosswords.game.puzzleLetters')
+              : i18n.t('crosswords.game.keyboard')
+          }}
+        </button>
+      </div>
+
+      @if (keyboardMode()) {
+        <div
+          class="on-screen-keyboard"
+          [attr.aria-label]="i18n.t('crosswords.game.onScreenKeyboard')"
+        >
+          @for (row of keyboardRows(); track $index) {
+            <div class="keyboard-row">
+              @for (letter of row; track letter) {
+                <button
+                  class="key"
+                  type="button"
+                  [attr.aria-label]="i18n.t('crosswords.game.typeLetter', { letter })"
+                  (click)="typeLetter(letter)"
+                >
+                  {{ letter }}
+                </button>
+              }
+            </div>
+          }
+          <button
+            class="key key-wide"
+            type="button"
+            [attr.aria-label]="i18n.t('crosswords.game.deleteLetter')"
+            (click)="backspace()"
+          >
+            ⌫ {{ i18n.t('crosswords.game.delete') }}
+          </button>
+        </div>
+      } @else {
+        <div class="letter-tray" [attr.aria-label]="i18n.t('crosswords.game.lettersInPuzzle')">
+          @for (letter of trayLetters(); track letter) {
+            <button
+              class="tray-letter"
+              type="button"
+              [attr.aria-label]="i18n.t('crosswords.game.typeLetter', { letter })"
+              (click)="typeLetter(letter)"
+            >
+              {{ letter }}
+            </button>
+          }
+          <button
+            class="tray-letter tray-delete"
+            type="button"
+            [attr.aria-label]="i18n.t('crosswords.game.deleteLetter')"
+            (click)="backspace()"
+          >
+            ⌫
+          </button>
+        </div>
+      }
+
+      <p class="keyboard-hint">{{ i18n.t('crosswords.game.keyboardHint') }}</p>
+    </div>
+  }
+</section>

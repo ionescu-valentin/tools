@@ -1,18 +1,25 @@
 <div class="answer-row">
   <span class="answer-letter">{{ letter() }}</span>
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>Answer {{ letter() }}</mat-label>
+    <mat-label>{{ i18n.t('editor.answer.label', { letter: letter() }) }}</mat-label>
     <input matInput type="text" [formField]="answer().text" />
     @if (textHasError()) {
-      <mat-error>Add answer text.</mat-error>
+      <mat-error>{{ i18n.t('editor.validation.answerTextRequired') }}</mat-error>
     } @else if (textLengthExceeded()) {
-      <mat-error>Keep answers to 200 characters or fewer.</mat-error>
+      <mat-error>{{ i18n.t('editor.validation.answerTooLong') }}</mat-error>
     }
   </mat-form-field>
   <div class="answer-actions">
-    <mat-checkbox [formField]="answer().isCorrect">Correct</mat-checkbox>
-    <button matButton="text" type="button" aria-label="Remove answer" (click)="remove.emit()">
-      Remove
+    <mat-checkbox [formField]="answer().isCorrect">
+      {{ i18n.t('editor.answer.correct') }}
+    </mat-checkbox>
+    <button
+      matButton="text"
+      type="button"
+      [attr.aria-label]="i18n.t('editor.answer.removeAria')"
+      (click)="remove.emit()"
+    >
+      {{ i18n.t('editor.answer.remove') }}
     </button>
   </div>
 </div>

@@ -2,11 +2,9 @@ import { Component, DestroyRef, computed, effect, inject, signal } from '@angula
 import { form as signalForm } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {
-  UNDERCOVER_CATEGORIES,
-  UNDERCOVER_LANGUAGES,
-  UNDERCOVER_WORD_PAIRS,
-} from '../../data/undercover-word-pairs';
+import { UNDERCOVER_CATEGORIES, UNDERCOVER_WORD_PAIRS } from '../../data/undercover-word-pairs';
+import type { TranslationKey } from '../../i18n/en';
+import { I18nService } from '../../i18n/i18n.service';
 import type {
   EliminationReveal,
   UndercoverLanguage,
@@ -16,6 +14,7 @@ import type {
 } from '../../models/undercover.model';
 import { UndercoverGameStorageService } from '../../services/undercover-game-storage.service';
 import { UndercoverSettingsService } from '../../services/undercover-settings.service';
+import { LanguageService } from '../../services/language.service';
 import type { UndercoverSetupFormData } from '../../types/undercover-form.types';
 import {
   createUndercoverPlayerName,
@@ -66,6 +65,8 @@ export class UndercoverGame {
   private readonly rng = inject(UNDERCOVER_RNG);
   private readonly settings = inject(UndercoverSettingsService);
   private readonly gameStorage = inject(UndercoverGameStorageService);
+  private readonly appLanguage = inject(LanguageService);
+  readonly i18n = inject(I18nService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -87,12 +88,13 @@ export class UndercoverGame {
           this.storedSettings?.category,
           this.storedSettings?.language,
           this.storedSettings?.mrWhiteCanStart,
+          (index) =>
+            this.i18n.t('undercover.setup.defaultPlayer', { number: index + 1 }),
         ),
   );
   readonly setupForm = signalForm(this.setupModel, undercoverSetupSchema);
   readonly categories = UNDERCOVER_CATEGORIES;
-  readonly languages = UNDERCOVER_LANGUAGES;
-  readonly hint = setupRangeHint();
+  readonly hint = computed(() => this.i18n.t(setupRangeHint(), { count: MIN_PLAYERS }));
 
   readonly phase = signal<UndercoverPhase>(this.storedGame?.phase ?? 'setup');
   readonly players = signal<UndercoverPlayer[]>(this.storedGame?.players ?? []);
@@ -114,7 +116,6 @@ export class UndercoverGame {
   readonly undercoverCount = computed(() => this.setupModel().undercoverCount);
   readonly mrWhiteCount = computed(() => this.setupModel().mrWhiteCount);
   readonly category = computed(() => this.setupModel().category);
-  readonly language = computed(() => this.setupModel().language);
   readonly mrWhiteCanStart = computed(() => this.setupModel().mrWhiteCanStart);
   readonly maxUndercoverCount = computed(() =>
     maxRoleCount(this.playerCount(), this.mrWhiteCount()),
@@ -124,12 +125,20 @@ export class UndercoverGame {
   );
   readonly canRemovePlayer = computed(() => this.playerCount() > MIN_PLAYERS);
   readonly canStart = computed(() => this.setupForm().valid());
-  readonly canResume = computed(
-    () => this.resumeSnapshot() !== null && this.players().length > 0,
-  );
+  readonly canResume = computed(() => this.resumeSnapshot() !== null && this.players().length > 0);
   readonly validationMessage = computed(() => {
-    const messages = [...new Set(this.setupForm().errorSummary().map((error) => error.message))];
-    return messages.length > 0 ? messages.join(' ') : null;
+    const messages = [
+      ...new Set(
+        this.setupForm()
+          .errorSummary()
+          .map((error) => error.message),
+      ),
+    ];
+    return messages.length > 0
+      ? messages
+          .map((message) => this.i18n.t(message as TranslationKey, { count: MIN_PLAYERS }))
+          .join(' ')
+      : null;
   });
 
   readonly alivePlayers = computed(() =>
@@ -145,8 +154,11 @@ export class UndercoverGame {
     const player = this.revealPlayer();
     return player !== null && player.word.length === 0;
   });
-  readonly revealProgress = computed(
-    () => `Word ${this.revealIndex() + 1} of ${this.revealOrder().length}`,
+  readonly revealProgress = computed(() =>
+    this.i18n.t('undercover.reveal.progress', {
+      current: this.revealIndex() + 1,
+      total: this.revealOrder().length,
+    }),
   );
   readonly starterName = computed(
     () =>
@@ -161,9 +173,12 @@ export class UndercoverGame {
       return '';
     }
     const setup = this.setupModel();
-    return buildWinnerHeading(winner, setup.undercoverCount, setup.mrWhiteCount);
+    return this.i18n.t(buildWinnerHeading(winner, setup.undercoverCount, setup.mrWhiteCount));
   });
-  readonly winnerReason = computed(() => this.elimination()?.reason ?? '');
+  readonly winnerReason = computed(() => {
+    const reason = this.elimination()?.reason ?? '';
+    return reason.length > 0 ? this.i18n.t(reason as TranslationKey) : '';
+  });
 
   constructor() {
     this.destroyRef.onDestroy(() => this.stopTimer());
@@ -219,12 +234,6 @@ export class UndercoverGame {
     this.persistGame();
   }
 
-  setLanguage(language: UndercoverLanguage): void {
-    const current = this.setupModel();
-    this.setupModel.set({ ...current, language });
-    this.persistGame();
-  }
-
   setMrWhiteCanStart(mrWhiteCanStart: boolean): void {
     const current = this.setupModel();
     this.setupModel.set({ ...current, mrWhiteCanStart });
@@ -236,6 +245,7 @@ export class UndercoverGame {
     if (!this.canStart()) {
       return;
     }
+    this.syncLanguage();
     const setup = this.setupModel();
     const names = setup.playerNames.map((player) => normalizePlayerName(player.name));
     if (!this.gameId) {
@@ -390,6 +400,7 @@ export class UndercoverGame {
   }
 
   playAgain(): void {
+    this.syncLanguage();
     const setup = this.setupModel();
     const names = setup.playerNames.map((player) => normalizePlayerName(player.name));
     this.resumeSnapshot.set(null);
@@ -410,6 +421,14 @@ export class UndercoverGame {
       this.gameStorage.remove(id);
     }
     void this.router.navigate(['/undercover/new']);
+  }
+
+  private syncLanguage(): void {
+    const language = this.appLanguage.language();
+    const current = this.setupModel();
+    if (current.language !== language) {
+      this.setupModel.set({ ...current, language });
+    }
   }
 
   private restoredRevealIndex(): number {
@@ -470,9 +489,7 @@ export class UndercoverGame {
       return;
     }
 
-    this.players.set(
-      assignRoles(names, undercoverCount, mrWhiteCount, pair[language], this.rng),
-    );
+    this.players.set(assignRoles(names, undercoverCount, mrWhiteCount, pair[language], this.rng));
     // Pass the device around in seating order so the word is revealed Player 1,
     // Player 2, and so on rather than in a random sequence.
     this.revealOrder.set(this.players().map((player) => player.id));
@@ -491,9 +508,7 @@ export class UndercoverGame {
     this.secondsLeft.set(DISCUSSION_SECONDS);
     this.selectedPlayerId.set(null);
     this.elimination.set(null);
-    this.roundStarterId.set(
-      pickStarterId(this.alivePlayers(), this.mrWhiteCanStart(), this.rng),
-    );
+    this.roundStarterId.set(pickStarterId(this.alivePlayers(), this.mrWhiteCanStart(), this.rng));
     this.setPhase('discussion');
   }
 

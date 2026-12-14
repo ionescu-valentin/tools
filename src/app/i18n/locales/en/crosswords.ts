@@ -1,0 +1,58 @@
+export const crosswordsEn = {
+  'crosswords.appLabel': 'Crosswords',
+
+  'crosswords.menu.eyebrow': 'CROSSWORDS',
+  'crosswords.menu.title': 'A quiet kind of puzzle.',
+  'crosswords.menu.tagline':
+    'Clues sit inside the grid. Fill the words before the clock runs out.',
+  'crosswords.menu.grid': 'Grid',
+  'crosswords.menu.difficulty': 'Difficulty',
+  'crosswords.menu.start': 'Start puzzle',
+  'crosswords.menu.languageNote':
+    'Words in {language}. Use the language toggle in the page header to change it.',
+  'crosswords.menu.howItWorks': 'How it works',
+  'crosswords.menu.howTap': 'Tap a clue or a letter to pick a word, then type.',
+  'crosswords.menu.howNothingMarked': 'Nothing is marked until you press Check answers.',
+  'crosswords.menu.howCheckColors': 'Check answers turns complete words green or red.',
+  'crosswords.menu.howHints': 'Three hints can reveal a letter when you get stuck.',
+  'crosswords.menu.howFinish': 'Finish every word correctly before the timer reaches zero.',
+
+  'crosswords.level.easy': 'Easy',
+  'crosswords.level.medium': 'Medium',
+  'crosswords.level.hard': 'Hard',
+  'crosswords.level.easyDetail': '9 × 9 · up to 20 words · 6 min',
+  'crosswords.level.mediumDetail': '11 × 11 · up to 32 words · 5 min',
+  'crosswords.level.hardDetail': '13 × 13 · up to 40 words · 4 min',
+
+  'crosswords.game.time': 'Time',
+  'crosswords.game.correct': 'Correct',
+  'crosswords.game.pause': 'Pause',
+  'crosswords.game.resume': 'Resume',
+  'crosswords.game.clue': 'Clue',
+  'crosswords.game.cluePrompt': 'Tap a clue or a letter to start.',
+  'crosswords.game.checkAnswers': 'Check answers',
+  'crosswords.game.feedback': '{count} of {total} correct.',
+  'crosswords.game.feedbackHint': 'Check the red words or fill the blanks.',
+  'crosswords.game.hint': 'Hint · {count}',
+  'crosswords.game.keyboard': 'Keyboard',
+  'crosswords.game.puzzleLetters': 'Puzzle letters',
+  'crosswords.game.onScreenKeyboard': 'On-screen keyboard',
+  'crosswords.game.typeLetter': 'Type {letter}',
+  'crosswords.game.delete': 'Delete',
+  'crosswords.game.deleteLetter': 'Delete letter',
+  'crosswords.game.lettersInPuzzle': 'Letters in this puzzle',
+  'crosswords.game.keyboardHint':
+    'You can also use your keyboard. Pause with the space bar.',
+  'crosswords.game.completed': 'COMPLETED',
+  'crosswords.game.timeUp': 'TIME UP',
+  'crosswords.game.completeTitle': 'Puzzle complete.',
+  'crosswords.game.timeUpTitle': "Time's up.",
+  'crosswords.game.resultCopy':
+    '{solved} of {total} words solved in {time} with {hints} hints.',
+  'crosswords.game.playAgain': 'Play again',
+  'crosswords.game.newPuzzle': 'New puzzle',
+
+  'crosswords.board.cell': 'Row {row}, column {column}, {letter}',
+  'crosswords.board.empty': 'empty',
+  'crosswords.board.clueAria': 'Clue: {clue}',
+} as const;

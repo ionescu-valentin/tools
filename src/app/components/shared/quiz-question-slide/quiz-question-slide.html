@@ -1,6 +1,6 @@
 <mat-card class="question-slide" appearance="outlined">
   <mat-card-content>
-    <p class="question-kicker">READ ALOUD</p>
+    <p class="question-kicker">{{ i18n.t('presenter.slide.readAloud') }}</p>
     <h1>{{ question().text }}</h1>
 
     <div class="answer-grid">
@@ -18,7 +18,13 @@
           (click)="toggleSubQuestions()"
           [attr.aria-expanded]="showSubQuestions()"
         >
-          {{ showSubQuestions() ? 'Hide' : 'Show' }} sub-questions
+          {{
+            i18n.t(
+              showSubQuestions()
+                ? 'presenter.slide.hideSubQuestions'
+                : 'presenter.slide.showSubQuestions'
+            )
+          }}
         </button>
 
         @if (showSubQuestions()) {
@@ -32,7 +38,7 @@
             </div>
             @if (subQuestion.funFact) {
               <aside class="fun-fact">
-                <span>A LITTLE EXTRA</span>
+                <span>{{ i18n.t('presenter.slide.funFact') }}</span>
                 <p>{{ subQuestion.funFact }}</p>
               </aside>
             }
@@ -44,7 +50,7 @@
 
     @if (hasFunFact()) {
       <aside class="fun-fact">
-        <span>A LITTLE EXTRA</span>
+        <span>{{ i18n.t('presenter.slide.funFact') }}</span>
         <p>{{ question().funFact }}</p>
       </aside>
     }

@@ -45,9 +45,9 @@ Save this prompt in an instructions file for further reference
 
 ## Hub and Undercover extension
 
-Roundtable is a mobile-first collection, not only a quiz maker. The hub at `/` presents each app as a card with an icon and a short description; the quiz library lives at `/quizzes`, and the local pass-and-play party game Undercover lives at `/undercover`. The Undercover menu at `/undercover` lists saved games as cards plus a `New game` card; a fresh game uses `/undercover/new`, and each saved game keeps its own address at `/undercover/play/:id`. Navigation back to the hub belongs in the single global page header: it shows the brand and an `All apps` link on every non-hub route, and hides that link on `/`. Do not duplicate `All apps` links inside the sub-apps. Each sub-app has its own toolbar for app-specific actions; Undercover's in-game toolbar contains the `Undercover` label (a link back to the saved-games menu) and the `Edit setup` button. Design and test for small touch screens first: large tap targets, sticky primary actions, and a layout that works one-handed with the device passed between players.
+Roundtable is a mobile-first collection, not only a quiz maker. The hub at `/` presents each app as a card with an icon and a short description; the quiz library lives at `/quizzes`, and the local pass-and-play party game Undercover lives at `/undercover`. The Undercover menu at `/undercover` lists saved games as cards plus a `New game` card; a fresh game uses `/undercover/new`, and each saved game keeps its own address at `/undercover/play/:id`. Navigation back to the hub belongs in the single global page header: it shows the brand, an app-wide EN/RO language toggle, and an `All apps` link on every non-hub route, and hides that link on `/`. Do not duplicate `All apps` links inside the sub-apps. Each sub-app has its own toolbar for app-specific actions; Undercover's in-game toolbar contains the `Undercover` label (a link back to the saved-games menu) and the `Edit setup` button. Design and test for small touch screens first: large tap targets, sticky primary actions, and a layout that works one-handed with the device passed between players.
 
-Add new apps as lazy standalone routes and link them from the hub with the shared `app-app-card` presentational component. Undercover keeps its rules and validation in `src/app/utils/undercover.utils.ts`, its bundled word pairs under `src/app/data/word-pairs/` (one file per category, aggregated by `src/app/data/undercover-word-pairs.ts`), and its phase views under `src/app/components/undercover/`.
+Add new apps as lazy standalone routes and link them from the hub with the shared `app-app-card` presentational component. Undercover keeps its rules and validation in `src/app/utils/undercover.utils.ts`, its bundled word pairs under `src/app/data/word-pairs/` (one file per category, aggregated by `src/app/data/undercover-word-pairs.ts`), and its phase views under `src/app/components/undercover/`. Crosswords keeps its generator and clue layout in `src/app/utils/crossword.utils.ts`, its bilingual word and clue bank under `src/app/data/crossword-words/`, and its screens under `src/app/components/crossword/`.
 
 Undercover product rules to preserve:
 
@@ -58,7 +58,28 @@ Undercover product rules to preserve:
 - Each discussion round suggests a random starter. By default Mr White is excluded; the `Mr White can start` setting (off by default) allows Mr White to be picked too.
 - Player count is unlimited with a minimum of three. Undercover and Mr White have independent steppers; the only limit is that at least one civilian must remain. Do not add per-role caps beyond that civilian constraint.
 - Voting reveals a player's role but never a civilian's word ("Their word stays hidden."). The game continues until all impostors are found or impostors reach parity with civilians; only the final result reveals every role and word.
-- Editing the setup mid-game must preserve player names, role counts, category, language and the Mr White starter option, and `Back to game` must restore the exact phase that was left.
+- Editing the setup mid-game must preserve player names, role counts, category and the Mr White starter option, and `Back to game` must restore the exact phase that was left.
 - Persist every active game locally (phase, players and words, reveal position, round, starter, elimination, winner and setup) and resume it from `/undercover/play/:id` after a reload. Support several saved games in parallel via the menu at `/undercover`, each resumable and deletable; `New game` on the result screen deletes that game and opens fresh setup. The last setup is remembered as well.
 
+Crosswords product rules to preserve:
+
+- Solo, timed play. The game is generated on the device from the bundled bank; no backend or runtime AI.
+- Clues are rendered inside the grid: exactly one clue square per answer, each occupying a single cell. The clue is always orthogonally adjacent to the answer's first letter, and its arrow is straight or a 90° elbow — never diagonal — straddling the square's edge so the tip sits in the next cell.
+- Romanian crossword grids use base A–Z letters only: normalize Ă/Â to A, Î to I, Ș to S and Ț to T in answers, letter trays and typed input. Clues remain in Romanian with diacritics. Deduplicate after folding so ȘI/SI cannot both appear.
+- Include a large two-letter filler set per language (real words, initials, abbreviations, Roman numerals, chemical symbols, directions, state/county codes, exclamation clues). Answers may be 2–12 letters; do not reject a 2-letter answer.
+- Language is app-wide: one EN/RO toggle in the global header, persisted in `localStorage` under `roundtable.language`. Word-based games read that language when they start a new game; do not add per-app language pickers. Existing saved games keep the language they were dealt in.
+- Every non-answer square must be a clue or a proper blocked square; do not leave unused white cells inside the grid.
+- English and Romanian are fully supported through the global header language toggle: 200 entries per main category plus four 120-entry extra themes per language, with clue text in the same language as the answer.
+- Answers are uppercase, single words, 3–12 letters. Keep the seeded generator deterministic: the same seed and settings must produce the same puzzle.
+- Input must work with the physical keyboard, the puzzle-letter tray, and the on-screen keyboard. Three hints reveal letters, and the timer can be paused.
+- Do not validate or colour words while the player types. A `Check answers` button evaluates the grid: complete correct words turn green, complete wrong words turn red, and the puzzle is finished only when every word is correct. Editing clears the previous check marks.
+
 Keep the same restrained visual direction across every app: warm off-white and forest/clay accents, Georgia headings, Inter body text, hairline borders, and no gradients.
+
+Internationalization rules:
+
+- The header EN/RO toggle is the single language control; it persists under `roundtable.language` and defaults to English.
+- Every user-facing UI string must come from `I18nService.t()` with a key added to both `src/app/i18n/locales/en/<feature>.ts` and `src/app/i18n/locales/ro/<feature>.ts`. Do not hard-code UI copy in templates or components.
+- Keep the English dictionary copy byte-identical when translating changes so existing Playwright selectors stay valid.
+- Use `{param}` placeholders for counts/names and provide correct singular/plural wording in both languages.
+- Translate browser titles via the `title.*` keys; do not translate user content (quiz titles/questions/answers, player names) or the product names Roundtable, Undercover, Crosswords and Mr White.

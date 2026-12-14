@@ -1,4 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
+import { EN } from '../src/app/i18n/en';
+import { RO } from '../src/app/i18n/ro';
 
 // Each Playwright test gets its own browser context, so localStorage starts empty.
 const FOUR_PLAYER_NAMES = ['Ada', 'Ben', 'Cleo', 'Dora'];
@@ -148,7 +150,7 @@ async function expectInGameToolbar(page: Page): Promise<void> {
 test.describe('hub and Undercover', () => {
   test.describe.configure({ timeout: 60_000 });
 
-  test('hub is mobile-first, uses the global header, and links to both apps', async ({ page }) => {
+  test('hub is mobile-first, uses the global header, and links to every app', async ({ page }) => {
     await page.goto('/');
 
     await expect(
@@ -163,13 +165,14 @@ test.describe('hub and Undercover', () => {
     await expect(page.getByRole('link', { name: 'Apps', exact: true })).toHaveCount(0);
 
     const cards = page.locator('app-app-card');
-    await expect(cards).toHaveCount(2);
+    await expect(cards).toHaveCount(3);
     for (const card of await cards.all()) {
       await expect(card.locator('svg')).toBeVisible();
       await expect(card.locator('.app-card-description')).not.toBeEmpty();
     }
     await expect(cards.first()).toContainText('Quiz Maker');
     await expect(cards.nth(1)).toContainText('Undercover');
+    await expect(cards.nth(2)).toContainText('Crosswords');
 
     await page.getByRole('link', { name: /quiz maker/i }).click();
     await expect(page).toHaveURL(/\/quizzes$/);
@@ -193,6 +196,65 @@ test.describe('hub and Undercover', () => {
     await page.getByRole('link', { name: /new game/i }).click();
     await expect(page).toHaveURL(/\/undercover\/new$/);
     await expect(page.getByRole('heading', { name: 'Gather around.' })).toBeVisible();
+
+    // The third hub card opens the crossword start screen.
+    await globalHeader.getByRole('link', { name: 'All apps', exact: true }).click();
+    await page.getByRole('link', { name: /open crosswords/i }).click();
+    await expect(page).toHaveURL(/\/crosswords$/);
+    await expect(page.getByRole('heading', { name: /a quiet kind of puzzle/i })).toBeVisible();
+    await expect(globalHeader.getByRole('link', { name: 'All apps', exact: true })).toBeVisible();
+    await expect(page.locator('main').getByRole('link', { name: /all apps/i })).toHaveCount(0);
+  });
+
+  test('language toggle in the page header is shared and persisted', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.locator('[data-language-toggle]');
+    await expect(toggle).toHaveText('EN');
+
+    await toggle.click();
+    await expect(toggle).toHaveText('RO');
+    expect(await page.evaluate(() => localStorage.getItem('roundtable.language'))).toBe('ro');
+
+    await page.reload();
+    await expect(page.locator('[data-language-toggle]')).toHaveText('RO');
+
+    await page.getByRole('link', { name: RO['hub.crosswords.action'] }).click();
+    await expect(page.getByText(/cuvinte în română/i)).toBeVisible();
+    await expect(page.getByRole('link', { name: RO['shell.allApps'], exact: true })).toBeVisible();
+  });
+
+  test('the whole interface follows the header language', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: EN['hub.title'] })).toBeVisible();
+
+    await page.locator('[data-language-toggle]').click();
+    await expect(page.getByRole('heading', { name: RO['hub.title'] })).toBeVisible();
+    await expect(page.getByRole('link', { name: RO['hub.quiz.action'] })).toBeVisible();
+
+    await page.getByRole('link', { name: RO['hub.quiz.action'] }).click();
+    await expect(page.getByRole('heading', { name: RO['quizzes.title'] })).toBeVisible();
+    await expect(page).toHaveTitle(RO['title.quizzes']);
+
+    await page.getByRole('link', { name: RO['shell.allApps'], exact: true }).click();
+    await page.getByRole('link', { name: RO['hub.undercover.action'] }).click();
+    await expect(page.getByRole('heading', { name: RO['undercover.menu.title'] })).toBeVisible();
+    await expect(page.getByRole('link', { name: RO['undercover.menu.newGame'] })).toBeVisible();
+    await expect(page).toHaveTitle(RO['title.undercover']);
+
+    await page.getByRole('link', { name: RO['undercover.menu.newGame'] }).click();
+    await expect(page.getByRole('heading', { name: RO['undercover.setup.title'] })).toBeVisible();
+    await expect(page.locator('.setup-actions button:last-child')).toContainText(
+      RO['undercover.setup.start'],
+    );
+
+    await page.getByRole('link', { name: RO['shell.allApps'], exact: true }).click();
+    await page.getByRole('link', { name: RO['hub.crosswords.action'] }).click();
+    await expect(page.getByRole('heading', { name: RO['crosswords.menu.title'] })).toBeVisible();
+    await expect(page).toHaveTitle(RO['title.crosswords']);
+
+    await page.locator('[data-language-toggle]').click();
+    await expect(page.getByRole('heading', { name: EN['crosswords.menu.title'] })).toBeVisible();
+    await expect(page.locator('[data-language-toggle]')).toHaveText('EN');
   });
 
   test('six players with Mr White reveal exact roles and reach discussion', async ({ page }) => {
@@ -229,7 +291,7 @@ test.describe('hub and Undercover', () => {
     await expect(category.locator('option').first()).toHaveText('Any category');
     await expect(category.locator('option').nth(1)).toHaveText('Food & drink');
 
-    await expect(page.getByLabel('Word language')).toHaveValue('en');
+    await expect(page.getByLabel('Word language')).toHaveCount(0);
     await expect(page.getByRole('checkbox', { name: 'Mr White can start' })).not.toBeChecked();
   });
 
@@ -237,40 +299,40 @@ test.describe('hub and Undercover', () => {
     await page.goto('/undercover/new');
     await useDeterministicRandom(page);
 
-    const language = page.getByLabel('Word language');
-    await expect(language).toHaveValue('en');
-    await language.selectOption('ro');
-    await expect(language).toHaveValue('ro');
+    const languageToggle = page.locator('[data-language-toggle]');
+    await expect(languageToggle).toHaveText('EN');
+    await languageToggle.click();
+    await expect(languageToggle).toHaveText('RO');
 
+    const playerInputs = page.locator('.player-row input');
     for (const [index, name] of FOUR_PLAYER_NAMES.entries()) {
-      await page.getByRole('textbox', { name: `Player ${index + 1} name` }).fill(name);
+      await playerInputs.nth(index).fill(name);
     }
-    await page.getByRole('button', { name: 'Start game' }).click();
+    await page.locator('.setup-actions button:last-child').click();
 
     // rng 0 picks food-001: Cafea for civilians, Ceai for the undercover.
     // Roles land on Ben (undercover); the device still passes in seating order.
-    await expect(page.getByText('Word 1 of 4')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Pass to Ada' })).toBeVisible();
-    await page.getByRole('button', { name: /show my word/i }).click();
+    await expect(page.locator('#reveal-title')).toContainText('Ada');
+    await page.locator('.reveal-panel .sticky-action button').click();
     await expect(page.locator('.secret-word')).toHaveText('Cafea');
-    await page.getByRole('button', { name: /pass on/i }).click();
+    await page.locator('.reveal-panel .sticky-action button').click();
 
-    await expect(page.getByRole('heading', { name: 'Pass to Ben' })).toBeVisible();
-    await page.getByRole('button', { name: /show my word/i }).click();
+    await expect(page.locator('#reveal-title')).toContainText('Ben');
+    await page.locator('.reveal-panel .sticky-action button').click();
     await expect(page.locator('.secret-word')).toHaveText('Ceai');
-    await page.getByRole('button', { name: /pass on/i }).click();
+    await page.locator('.reveal-panel .sticky-action button').click();
 
-    // The reload resumes the game in the same language rather than resetting.
+    // The reload resumes the game and the header keeps the chosen language.
     await page.reload();
-    await expect(page.getByText('Word 3 of 4')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Pass to Cleo' })).toBeVisible();
-    await page.getByRole('button', { name: /show my word/i }).click();
+    await expect(page.locator('#reveal-title')).toContainText('Cleo');
+    await page.locator('.reveal-panel .sticky-action button').click();
     await expect(page.locator('.secret-word')).toHaveText('Cafea');
+    await expect(page.locator('[data-language-toggle]')).toHaveText('RO');
 
-    // The setup snapshot also still remembers the chosen language.
-    await page.getByRole('button', { name: 'Edit setup' }).click();
-    await expect(page.getByLabel('Word language')).toHaveValue('ro');
-    await expect(page.getByLabel('Word category')).toHaveValue('Any category');
+    // Setup no longer has its own language control; the header owns it.
+    await page.locator('.undercover-topbar button').click();
+    await expect(page.locator('#word-language')).toHaveCount(0);
+    await expect(page.locator('#word-category')).toHaveValue('Any category');
   });
 
   test('Mr White is only suggested as starter when the option is enabled', async ({ page }) => {

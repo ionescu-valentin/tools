@@ -1,16 +1,16 @@
 <section class="page-width page-section editor">
-  <a matButton="text" routerLink="/quizzes">← Back to your quizzes</a>
+  <a matButton="text" routerLink="/quizzes">← {{ i18n.t('editor.backToQuizzes') }}</a>
 
   <div class="page-heading">
     <div>
-      <p class="eyebrow">QUIZ BUILDER</p>
-      <h1>Set the scene.</h1>
-      <p>Write the questions, choose the right answers, and add a little extra for the curious.</p>
+      <p class="eyebrow">{{ i18n.t('editor.eyebrow') }}</p>
+      <h1>{{ i18n.t('editor.title') }}</h1>
+      <p>{{ i18n.t('editor.description') }}</p>
     </div>
   </div>
 
   @if (quizStore.error(); as error) {
-    <app-feedback-panel title="Your quiz is not ready to save." [message]="error" />
+    <app-feedback-panel [title]="i18n.t('editor.saveBlockedTitle')" [message]="error" />
   }
 
   <form (submit)="saveQuiz($event)">
@@ -18,26 +18,26 @@
       <div class="section-heading">
         <span class="section-number">01</span>
         <div>
-          <h2>Give it a name</h2>
-          <p>Start with a title your guests will remember.</p>
+          <h2>{{ i18n.t('editor.details.title') }}</h2>
+          <p>{{ i18n.t('editor.details.description') }}</p>
         </div>
       </div>
 
       <mat-form-field appearance="outline">
-        <mat-label>Quiz title</mat-label>
+        <mat-label>{{ i18n.t('editor.details.titleLabel') }}</mat-label>
         <input matInput type="text" [formField]="form.title" />
         @if (titleHasError()) {
-          <mat-error>Give your quiz a title.</mat-error>
+          <mat-error>{{ i18n.t('editor.validation.quizTitleRequired') }}</mat-error>
         } @else if (titleLengthExceeded()) {
-          <mat-error>Keep the title to 100 characters or fewer.</mat-error>
+          <mat-error>{{ i18n.t('editor.validation.quizTitleTooLong') }}</mat-error>
         }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>A short introduction (optional)</mat-label>
+        <mat-label>{{ i18n.t('editor.details.descriptionLabel') }}</mat-label>
         <textarea matInput rows="2" [formField]="form.description"></textarea>
         @if (descriptionLengthExceeded()) {
-          <mat-error>Keep the introduction to 180 characters or fewer.</mat-error>
+          <mat-error>{{ i18n.t('editor.validation.quizDescriptionTooLong') }}</mat-error>
         }
       </mat-form-field>
     </section>
@@ -46,11 +46,13 @@
       <div class="section-heading">
         <span class="section-number">02</span>
         <div>
-          <h2>Write your questions</h2>
-          <p>Add at least one answer and mark every correct option.</p>
+          <h2>{{ i18n.t('editor.questions.title') }}</h2>
+          <p>{{ i18n.t('editor.questions.description') }}</p>
         </div>
       </div>
-      <button matButton="outlined" type="button" (click)="addQuestion()">+ Add question</button>
+      <button matButton="outlined" type="button" (click)="addQuestion()">
+        + {{ i18n.t('editor.questions.add') }}
+      </button>
     </div>
 
     <div class="question-list">
@@ -71,13 +73,13 @@
     </div>
 
     <div class="form-actions">
-      <a matButton="text" routerLink="/quizzes">Cancel</a>
+      <a matButton="text" routerLink="/quizzes">{{ i18n.t('editor.cancel') }}</a>
       <button
         matButton="filled"
         type="submit"
         [disabled]="quizStore.loading() || !!quizStore.error()"
       >
-        Save quiz
+        {{ i18n.t('editor.save') }}
       </button>
     </div>
   </form>

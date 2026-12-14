@@ -1,12 +1,12 @@
 import { applyEach, maxLength, schema, validate } from '@angular/forms/signals';
 import { ANY_CATEGORY } from '../data/undercover-word-pairs';
+import type { TranslationKey } from '../i18n/en';
 import type { UndercoverLanguage } from '../models/undercover.model';
 import type {
   UndercoverPlayerNameFormData,
   UndercoverSetupFormData,
 } from '../types/undercover-form.types';
 import {
-  MIN_PLAYERS,
   clampRoleCount,
   normalizePlayerName,
   validatePlayerNames,
@@ -26,11 +26,14 @@ export function createUndercoverSetupFormData(
   category = ANY_CATEGORY,
   language: UndercoverLanguage = 'en',
   mrWhiteCanStart = false,
+  defaultPlayerName: (index: number) => string = (index) => `Player ${index + 1}`,
 ): UndercoverSetupFormData {
   const names =
     playerNames.length > 0
       ? [...playerNames]
-      : Array.from({ length: DEFAULT_PLAYER_COUNT }, (_, index) => `Player ${index + 1}`);
+      : Array.from({ length: DEFAULT_PLAYER_COUNT }, (_, index) =>
+          defaultPlayerName(index),
+        );
   const clampedUndercover = clampRoleCount(undercoverCount, names.length, mrWhiteCount);
   const clampedMrWhite = clampRoleCount(mrWhiteCount, names.length, clampedUndercover);
 
@@ -45,11 +48,11 @@ export function createUndercoverSetupFormData(
 }
 
 const playerNameSchema = schema<UndercoverPlayerNameFormData>((player) => {
-  maxLength(player.name, 40);
+  maxLength(player.name, 40, { message: 'undercover.validation.nameTooLong' });
   validate(player.name, ({ value }) =>
     normalizePlayerName(value()).length > 0
       ? undefined
-      : { kind: 'required', message: 'Enter a name for every player.' },
+      : { kind: 'required', message: 'undercover.validation.everyName' },
   );
 });
 
@@ -80,10 +83,13 @@ export const undercoverSetupSchema = schema<UndercoverSetupFormData>((setup) => 
   });
 
   validate(setup.category, ({ value }) =>
-    value().length > 0 ? undefined : { kind: 'category', message: 'Choose a word category.' },
+    value().length > 0
+      ? undefined
+      : { kind: 'category', message: 'undercover.validation.category' },
   );
 });
 
-export function setupRangeHint(): string {
-  return `Use ${MIN_PLAYERS} or more players. Names must be filled in and unique. Add at least one impostor and leave at least one civilian.`;
+/** Translation key for the setup hint; interpolate `{count}` with `MIN_PLAYERS`. */
+export function setupRangeHint(): TranslationKey {
+  return 'undercover.validation.hint';
 }

@@ -1,8 +1,12 @@
 <section class="undercover-shell">
   @if (phase() !== 'setup') {
     <header class="undercover-topbar">
-      <a class="undercover-app-label" routerLink="/undercover">Undercover</a>
-      <button matButton="outlined" type="button" (click)="editSetup()">Edit setup</button>
+      <a class="undercover-app-label" routerLink="/undercover">{{
+        i18n.t('undercover.appName')
+      }}</a>
+      <button matButton="outlined" type="button" (click)="editSetup()">
+        {{ i18n.t('undercover.setup.edit') }}
+      </button>
     </header>
   }
 
@@ -17,10 +21,8 @@
         [mrWhiteCount]="mrWhiteCount()"
         [category]="category()"
         [categories]="categories"
-        [language]="language()"
-        [languages]="languages"
         [mrWhiteCanStart]="mrWhiteCanStart()"
-        [hint]="hint"
+        [hint]="hint()"
         [validationMessage]="validationMessage()"
         [canRemovePlayer]="canRemovePlayer()"
         [canStart]="canStart()"
@@ -30,7 +32,6 @@
         (undercoverCountChange)="setUndercoverCount($event)"
         (mrWhiteCountChange)="setMrWhiteCount($event)"
         (categoryChange)="setCategory($event)"
-        (languageChange)="setLanguage($event)"
         (mrWhiteCanStartChange)="setMrWhiteCanStart($event)"
         (startGame)="startGame()"
         (resumeGame)="resumeGame()"
@@ -67,7 +68,7 @@
         [selectedPlayerId]="selectedPlayerId()"
         [elimination]="elimination()"
         [winnerLabel]="winnerHeading()"
-        [winnerReason]="elimination()?.reason ?? null"
+        [winnerReason]="winnerReason()"
         (selectPlayer)="selectPlayer($event)"
         (confirmElimination)="confirmElimination()"
         (continueRound)="continueRound()"

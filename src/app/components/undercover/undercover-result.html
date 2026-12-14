@@ -1,21 +1,25 @@
 <section class="result-panel" aria-labelledby="result-title">
-  <p class="eyebrow">GAME OVER</p>
+  <p class="eyebrow">{{ i18n.t('undercover.result.eyebrow') }}</p>
   <h1 id="result-title">{{ heading() }}</h1>
   <p class="reason">{{ reason() }}</p>
 
-  <div class="roster" role="list" aria-label="All players and their roles">
+  <div class="roster" role="list" [attr.aria-label]="i18n.t('undercover.result.rosterAria')">
     @for (row of rows(); track row.id) {
       <div class="roster-row" role="listitem">
         <div class="player-copy">
           <strong>{{ row.name }}</strong>
-          <span class="roster-word">Word: {{ row.wordDisplay }}</span>
+          <span class="roster-word">{{
+            i18n.t('undercover.result.word', { word: row.wordDisplay })
+          }}</span>
         </div>
         <div class="roster-badges">
           <span class="role-badge" [class.role-impostor]="row.role !== 'civilian'">
             {{ row.roleLabel }}
           </span>
           @if (row.eliminatedInRound !== null) {
-            <span class="eliminated-badge">Out in round {{ row.eliminatedInRound }}</span>
+            <span class="eliminated-badge">{{
+              i18n.t('undercover.result.outInRound', { round: row.eliminatedInRound })
+            }}</span>
           }
         </div>
       </div>
@@ -23,7 +27,11 @@
   </div>
 
   <div class="sticky-action result-actions">
-    <button matButton="filled" type="button" (click)="playAgain.emit()">Play again</button>
-    <button matButton="outlined" type="button" (click)="newGame.emit()">New game</button>
+    <button matButton="filled" type="button" (click)="playAgain.emit()">
+      {{ i18n.t('undercover.result.playAgain') }}
+    </button>
+    <button matButton="outlined" type="button" (click)="newGame.emit()">
+      {{ i18n.t('undercover.result.newGame') }}
+    </button>
   </div>
 </section>

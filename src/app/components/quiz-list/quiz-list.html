@@ -1,35 +1,41 @@
 <section class="page-width page-section">
   <div class="page-heading">
     <div>
-      <p class="eyebrow">YOUR QUESTION BANK</p>
-      <h1>A good quiz brings everyone in.</h1>
-      <p>Pick a favourite for your next get-together, or make one of your own.</p>
+      <p class="eyebrow">{{ i18n.t('quizzes.eyebrow') }}</p>
+      <h1>{{ i18n.t('quizzes.title') }}</h1>
+      <p>{{ i18n.t('quizzes.subtitle') }}</p>
     </div>
-    <a matButton="filled" routerLink="/quizzes/new">+ Create a quiz</a>
+    <a matButton="filled" routerLink="/quizzes/new">{{ i18n.t('quizzes.createAction') }}</a>
   </div>
   <div class="data-actions">
-    <button matButton="outlined" type="button" (click)="exportQuizzes()">Export quizzes</button>
-    <button matButton="outlined" type="button" (click)="triggerImport()">Import quizzes</button>
+    <button matButton="outlined" type="button" (click)="exportQuizzes()">
+      {{ i18n.t('quizzes.exportAction') }}
+    </button>
+    <button matButton="outlined" type="button" (click)="triggerImport()">
+      {{ i18n.t('quizzes.importAction') }}
+    </button>
   </div>
   <input #fileInput type="file" accept="application/json" hidden (change)="importQuizzes($event)" />
 
   @if (quizStore.loading()) {
-    <mat-progress-bar mode="indeterminate" aria-label="Loading quizzes" />
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="i18n.t('quizzes.loading')" />
   } @else if (quizStore.error(); as error) {
-    <app-feedback-panel title="We couldn’t open your quiz library." [message]="error">
-      <button matButton="outlined" type="button" (click)="retryLoading()">Try again</button>
+    <app-feedback-panel [title]="i18n.t('quizzes.loadErrorTitle')" [message]="error">
+      <button matButton="outlined" type="button" (click)="retryLoading()">
+        {{ i18n.t('quizzes.retry') }}
+      </button>
     </app-feedback-panel>
   } @else if (!hasQuizzes()) {
     <app-feedback-panel
-      title="Your next great quiz starts here."
-      message="Add a few questions, a fun fact or two, and you’re ready to host."
+      [title]="i18n.t('quizzes.emptyTitle')"
+      [message]="i18n.t('quizzes.emptyMessage')"
     >
-      <a matButton="filled" routerLink="/quizzes/new">Create your first quiz</a>
+      <a matButton="filled" routerLink="/quizzes/new">{{ i18n.t('quizzes.emptyAction') }}</a>
     </app-feedback-panel>
   } @else {
     <div class="library-summary">
       <span>{{ quizCountLabel() }}</span>
-      <span>READY TO PLAY</span>
+      <span>{{ i18n.t('quizzes.readyBadge') }}</span>
     </div>
     <div class="quiz-grid">
       @for (quiz of quizStore.quizzes(); track quiz.id; let index = $index) {

@@ -1,5 +1,6 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { I18nService } from '../../i18n/i18n.service';
 import type { EliminationReveal, UndercoverPlayer } from '../../models/undercover.model';
 
 @Component({
@@ -9,6 +10,8 @@ import type { EliminationReveal, UndercoverPlayer } from '../../models/undercove
   styleUrl: './undercover-voting.scss',
 })
 export class UndercoverVoting {
+  readonly i18n = inject(I18nService);
+
   readonly roundNumber = input.required<number>();
   readonly alivePlayers = input.required<readonly UndercoverPlayer[]>();
   readonly selectedPlayerId = input.required<string | null>();
@@ -30,13 +33,13 @@ export class UndercoverVoting {
     if (!reveal) {
       return '';
     }
-    const rolePhrase =
+    const key =
       reveal.player.role === 'civilian'
-        ? 'a civilian'
+        ? 'undercover.voting.revealCivilian'
         : reveal.player.role === 'undercover'
-          ? 'the undercover'
-          : 'Mr White';
-    return `${reveal.player.name} was ${rolePhrase}.`;
+          ? 'undercover.voting.revealUndercover'
+          : 'undercover.voting.revealMrWhite';
+    return this.i18n.t(key, { name: reveal.player.name });
   });
 
   readonly revealDetail = computed(() => {
@@ -46,13 +49,13 @@ export class UndercoverVoting {
     }
     switch (reveal.player.role) {
       case 'civilian':
-        return reveal.winner
-          ? 'Their word stays hidden.'
-          : 'Their word stays hidden. The game continues.';
+        return this.i18n.t(
+          reveal.winner ? 'undercover.voting.hiddenWord' : 'undercover.voting.hiddenWordContinue',
+        );
       case 'undercover':
-        return `Their word was ${reveal.player.word}.`;
+        return this.i18n.t('undercover.voting.revealWord', { word: reveal.player.word });
       case 'mr-white':
-        return 'They had no word.';
+        return this.i18n.t('undercover.voting.revealNoWord');
     }
   });
 }

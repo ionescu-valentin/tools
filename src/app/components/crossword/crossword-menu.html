@@ -1,0 +1,56 @@
+<section class="crossword-menu">
+  <header class="menu-topbar">
+    <span class="crossword-app-label">{{ i18n.t('crosswords.appLabel') }}</span>
+  </header>
+
+  <header class="menu-heading">
+    <p class="eyebrow">{{ i18n.t('crosswords.menu.eyebrow') }}</p>
+    <h1>{{ i18n.t('crosswords.menu.title') }}</h1>
+    <p class="tagline">
+      {{ i18n.t('crosswords.menu.tagline') }}
+    </p>
+  </header>
+
+  <div class="setup-card">
+    <div class="field-block">
+      <span class="field-label">{{ i18n.t('crosswords.menu.grid') }}</span>
+      <div
+        class="level-list"
+        role="group"
+        [attr.aria-label]="i18n.t('crosswords.menu.difficulty')"
+      >
+        @for (option of levels; track option.value) {
+          <button
+            type="button"
+            class="level-card"
+            [class.active]="level() === option.value"
+            [attr.aria-pressed]="level() === option.value"
+            (click)="setLevel(option.value)"
+          >
+            <span class="level-title">{{ i18n.t(option.labelKey) }}</span>
+            <span class="level-detail">{{ i18n.t(option.detailKey) }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <button matButton="filled" type="button" class="start-button" (click)="start()">
+      {{ i18n.t('crosswords.menu.start') }}
+    </button>
+
+    <p class="language-note">
+      {{ i18n.t('crosswords.menu.languageNote', { language: languageLabel() }) }}
+    </p>
+  </div>
+
+  <div class="how-it-works">
+    <h2>{{ i18n.t('crosswords.menu.howItWorks') }}</h2>
+    <ul>
+      <li>{{ i18n.t('crosswords.menu.howTap') }}</li>
+      <li>{{ i18n.t('crosswords.menu.howNothingMarked') }}</li>
+      <li>{{ i18n.t('crosswords.menu.howCheckColors') }}</li>
+      <li>{{ i18n.t('crosswords.menu.howHints') }}</li>
+      <li>{{ i18n.t('crosswords.menu.howFinish') }}</li>
+    </ul>
+  </div>
+</section>

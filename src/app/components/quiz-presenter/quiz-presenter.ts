@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { I18nService } from '../../i18n/i18n.service';
 import { QuizStore } from '../../services/quiz-store.service';
 import { FeedbackPanel } from '../shared/feedback-panel/feedback-panel';
 import { QuizQuestionSlide } from '../shared/quiz-question-slide/quiz-question-slide';
@@ -16,6 +17,7 @@ import { QuizQuestionSlide } from '../shared/quiz-question-slide/quiz-question-s
 })
 export class QuizPresenter {
   readonly quizStore = inject(QuizStore);
+  readonly i18n = inject(I18nService);
   private readonly route = inject(ActivatedRoute);
   private readonly quizId = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('quizId'))),
@@ -35,8 +37,11 @@ export class QuizPresenter {
     const total = this.quiz()?.questions.length ?? 0;
     return total ? (this.questionNumber() / total) * 100 : 0;
   });
-  readonly progressLabel = computed(
-    () => `Question ${this.questionNumber()} of ${this.quiz()?.questions.length ?? 0}`,
+  readonly progressLabel = computed(() =>
+    this.i18n.t('presenter.progressLabel', {
+      number: this.questionNumber(),
+      total: this.quiz()?.questions.length ?? 0,
+    }),
   );
 
   constructor() {

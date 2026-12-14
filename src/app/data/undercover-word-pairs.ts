@@ -1,8 +1,4 @@
-import type {
-  LocalizedWordPair,
-  UndercoverLanguage,
-  WordPair,
-} from '../models/undercover.model';
+import type { LocalizedWordPair, WordPair } from '../models/undercover.model';
 import { ANIMALS_PAIRS } from './word-pairs/animals';
 import { ANIMALS_PAIRS_RO } from './word-pairs/animals.ro';
 import { AT_HOME_PAIRS } from './word-pairs/at-home';
@@ -25,16 +21,6 @@ import { WORK_AND_SCHOOL_PAIRS } from './word-pairs/work-and-school';
 import { WORK_AND_SCHOOL_PAIRS_RO } from './word-pairs/work-and-school.ro';
 
 export const ANY_CATEGORY = 'Any category';
-
-export interface UndercoverLanguageOption {
-  value: UndercoverLanguage;
-  label: string;
-}
-
-export const UNDERCOVER_LANGUAGES: readonly UndercoverLanguageOption[] = [
-  { value: 'en', label: 'English' },
-  { value: 'ro', label: 'Română' },
-];
 
 /**
  * Pair an English category file with its Romanian translation. Matching by id

@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { I18nService } from '../../i18n/i18n.service';
 import {
   UndercoverGameStorageService,
   type SavedUndercoverGame,
@@ -17,6 +18,7 @@ const DAY = 24 * HOUR;
 })
 export class UndercoverMenu {
   private readonly storage = inject(UndercoverGameStorageService);
+  readonly i18n = inject(I18nService);
 
   readonly games = signal<SavedUndercoverGame[]>(this.storage.list());
 
@@ -33,7 +35,7 @@ export class UndercoverMenu {
       .filter((name) => name.length > 0);
 
     if (names.length === 0) {
-      return 'Untitled game';
+      return this.i18n.t('undercover.menu.untitled');
     }
 
     if (names.length <= 3) {
@@ -48,15 +50,17 @@ export class UndercoverMenu {
 
     switch (phase) {
       case 'setup':
-        return resume === null ? 'Setup' : 'Editing setup';
+        return this.i18n.t(
+          resume === null ? 'undercover.menu.status.setup' : 'undercover.menu.status.editing',
+        );
       case 'reveal':
-        return 'Passing the word';
+        return this.i18n.t('undercover.menu.status.reveal');
       case 'discussion':
-        return `Round ${roundNumber} · Discussion`;
+        return this.i18n.t('undercover.menu.status.discussion', { round: roundNumber });
       case 'voting':
-        return `Round ${roundNumber} · Voting`;
+        return this.i18n.t('undercover.menu.status.voting', { round: roundNumber });
       case 'result':
-        return 'Results';
+        return this.i18n.t('undercover.menu.status.result');
     }
   }
 
@@ -64,24 +68,33 @@ export class UndercoverMenu {
     const { playerNames, language } = game.snapshot.setup;
     const languageLabel = language === 'ro' ? 'Română' : 'English';
 
-    return `${playerNames.length} players · ${languageLabel}`;
+    return this.i18n.t('undercover.menu.meta', {
+      count: playerNames.length,
+      language: languageLabel,
+    });
   }
 
   updatedLabel(game: SavedUndercoverGame): string {
     const elapsed = Math.max(0, Date.now() - game.updatedAt);
 
     if (elapsed < MINUTE) {
-      return 'Updated just now';
+      return this.i18n.t('undercover.menu.updatedNow');
     }
 
     if (elapsed < HOUR) {
-      return `Updated ${Math.floor(elapsed / MINUTE)} min ago`;
+      return this.i18n.t('undercover.menu.updatedMinutes', {
+        count: Math.floor(elapsed / MINUTE),
+      });
     }
 
     if (elapsed < DAY) {
-      return `Updated ${Math.floor(elapsed / HOUR)} h ago`;
+      return this.i18n.t('undercover.menu.updatedHours', {
+        count: Math.floor(elapsed / HOUR),
+      });
     }
 
-    return `Updated ${new Date(game.updatedAt).toLocaleDateString()}`;
+    return this.i18n.t('undercover.menu.updatedDate', {
+      date: new Date(game.updatedAt).toLocaleDateString(this.i18n.language()),
+    });
   }
 }

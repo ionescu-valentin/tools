@@ -1,35 +1,40 @@
 <section class="reveal-panel" aria-labelledby="reveal-title">
   <div class="phase-topline">
-    <span class="eyebrow">SECRET WORDS</span>
+    <span class="eyebrow">{{ i18n.t('undercover.reveal.eyebrow') }}</span>
     <span class="progress">{{ progress() }}</span>
   </div>
 
   <div class="word-card">
     @if (wordVisible()) {
-      <p class="eyebrow">FOR {{ playerName() }} ONLY</p>
+      <p class="eyebrow">
+        {{ i18n.t('undercover.reveal.forPlayer', { name: playerName() }) }}
+      </p>
       @if (isMrWhite()) {
-        <h1 id="reveal-title">You are Mr White</h1>
+        <h1 id="reveal-title">{{ i18n.t('undercover.reveal.mrWhiteTitle') }}</h1>
         <p class="mr-white-copy">
-          You have no word. Listen carefully, stay quiet about it, and bluff your way through the
-          discussion.
+          {{ i18n.t('undercover.reveal.mrWhiteCopy') }}
         </p>
       } @else {
-        <h1 id="reveal-title">Your secret word</h1>
+        <h1 id="reveal-title">{{ i18n.t('undercover.reveal.title') }}</h1>
         <p class="secret-word">{{ word() }}</p>
-        <p class="instruction">Remember it. Don't say it out loud.</p>
+        <p class="instruction">{{ i18n.t('undercover.reveal.instruction') }}</p>
       }
     } @else {
-      <h1 id="reveal-title">Pass to {{ playerName() }}</h1>
-      <p class="instruction">Make sure nobody else can see the screen.</p>
+      <h1 id="reveal-title">
+        {{ i18n.t('undercover.reveal.passTo', { name: playerName() }) }}
+      </h1>
+      <p class="instruction">{{ i18n.t('undercover.reveal.passInstruction') }}</p>
     }
   </div>
 
   <div class="sticky-action">
     @if (wordVisible()) {
-      <button matButton="filled" type="button" (click)="next.emit()">Got it — pass on</button>
+      <button matButton="filled" type="button" (click)="next.emit()">
+        {{ i18n.t('undercover.reveal.gotIt') }}
+      </button>
     } @else {
       <button matButton="filled" type="button" (click)="revealWord.emit()">
-        {{ playerName() }}, show my word
+        {{ i18n.t('undercover.reveal.showWord', { name: playerName() }) }}
       </button>
     }
   </div>

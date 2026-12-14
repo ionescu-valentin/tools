@@ -1,16 +1,34 @@
 <div class="app-frame">
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" routerLink="/" aria-label="Roundtable home">
+      <a class="brand" routerLink="/" [attr.aria-label]="i18n.t('shell.home')">
         <span class="brand-mark" aria-hidden="true">R</span>
         <span class="brand-name">roundtable</span>
       </a>
-      @if (!isHub()) {
-        <a class="all-apps-link" routerLink="/" aria-label="All apps">
-          <span aria-hidden="true">←</span>
-          <span>All apps</span>
-        </a>
-      }
+
+      <div class="header-actions">
+        <button
+          class="language-toggle"
+          type="button"
+          data-language-toggle
+          [attr.aria-label]="languageAria()"
+          [title]="i18n.t('shell.language')"
+          (click)="toggleLanguage()"
+        >
+          {{ languageLabel() }}
+        </button>
+
+        @if (!isHub()) {
+          <a
+            class="all-apps-link"
+            routerLink="/"
+            [attr.aria-label]="i18n.t('shell.allApps')"
+          >
+            <span aria-hidden="true">←</span>
+            <span>{{ i18n.t('shell.allApps') }}</span>
+          </a>
+        }
+      </div>
     </div>
   </header>
 
@@ -20,8 +38,8 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span class="footer-marketing">Made for good questions and better company.</span>
-      <span class="local-badge">Saved on this device</span>
+      <span class="footer-marketing">{{ i18n.t('shell.footer') }}</span>
+      <span class="local-badge">{{ i18n.t('shell.saved') }}</span>
     </div>
   </footer>
 </div>

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { I18nService } from '../../i18n/i18n.service';
 import { FeedbackPanel } from '../shared/feedback-panel/feedback-panel';
 import { QuizCard } from '../shared/quiz-card/quiz-card';
 import { QuizStore } from '../../services/quiz-store.service';
@@ -22,13 +23,16 @@ import { QuizStore } from '../../services/quiz-store.service';
 })
 export class QuizList {
   readonly quizStore = inject(QuizStore);
+  readonly i18n = inject(I18nService);
 
   @ViewChild('fileInput') fileInput?: { nativeElement: HTMLInputElement };
 
   readonly hasQuizzes = computed(() => this.quizStore.quizzes().length > 0);
   readonly quizCountLabel = computed(() => {
     const count = this.quizStore.quizzes().length;
-    return `${count} ${count === 1 ? 'quiz' : 'quizzes'}`;
+    return count === 1
+      ? this.i18n.t('quizzes.count.one')
+      : this.i18n.t('quizzes.count.other', { count });
   });
 
   retryLoading(): void {
@@ -62,7 +66,7 @@ export class QuizList {
       const parsed = JSON.parse(text);
       this.quizStore.importQuizzes(parsed);
     } catch {
-      this.quizStore.setError('Imported file could not be read.');
+      this.quizStore.setError(this.i18n.t('quizzes.error.unreadableImport'));
     } finally {
       input.value = '';
     }

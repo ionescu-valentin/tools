@@ -1,10 +1,22 @@
 import { applyEach, maxLength, schema, validate } from '@angular/forms/signals';
+import type { TranslationKey } from '../i18n/en';
 import type { Quiz } from '../models/quiz.model';
 import type {
   QuizAnswerFormData,
   QuizEditorFormData,
   QuizQuestionFormData,
 } from '../types/quiz-form.types';
+
+/**
+ * Validation messages are stable i18n keys; translate them at the render edge
+ * with `i18n.t(...)` so they follow the active language.
+ */
+export const quizFormMessages = {
+  answerTextRequired: 'editor.validation.answerTextRequired',
+  questionRequired: 'editor.validation.questionRequired',
+  correctAnswerRequired: 'editor.validation.correctAnswerRequired',
+  quizTitleRequired: 'editor.validation.quizTitleRequired',
+} as const satisfies Record<string, TranslationKey>;
 
 export function createAnswerFormData(): QuizAnswerFormData {
   return { text: '', isCorrect: false };
@@ -44,7 +56,7 @@ const answerSchema = schema<QuizAnswerFormData>((answer) => {
   validate(answer.text, ({ value }) =>
     value().trim().length > 0
       ? undefined
-      : { kind: 'required', message: 'Add answer text.' },
+      : { kind: 'required', message: quizFormMessages.answerTextRequired },
   );
 });
 
@@ -55,14 +67,14 @@ questionSchema = schema<QuizQuestionFormData>((question) => {
   validate(question.text, ({ value }) =>
     value().trim().length > 0
       ? undefined
-      : { kind: 'required', message: 'Write a question before saving.' },
+      : { kind: 'required', message: quizFormMessages.questionRequired },
   );
   validate(question, ({ value }) =>
     value().answers.some((answer) => answer.isCorrect)
       ? undefined
       : {
           kind: 'missingCorrectAnswer',
-          message: 'Mark at least one answer as correct.',
+          message: quizFormMessages.correctAnswerRequired,
         },
   );
 
@@ -76,7 +88,7 @@ export const quizEditorSchema = schema<QuizEditorFormData>((quiz) => {
   validate(quiz.title, ({ value }) =>
     value().trim().length > 0
       ? undefined
-      : { kind: 'required', message: 'Give your quiz a title.' },
+      : { kind: 'required', message: quizFormMessages.quizTitleRequired },
   );
 
   applyEach(quiz.questions, questionSchema);

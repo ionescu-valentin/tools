@@ -1,18 +1,20 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, resource, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { I18nService } from '../i18n/i18n.service';
 import type { Quiz } from '../models/quiz.model';
 import { QUIZ_STORAGE_KEY, isQuizCollection } from '../utils/quiz-data.utils';
 
 @Injectable({ providedIn: 'root' })
 export class QuizStore {
   private readonly http = inject(HttpClient);
+  private readonly i18n = inject(I18nService);
   private readonly persistenceError = signal<string | null>(null);
   private readonly quizData = resource<Quiz[], void>({
     loader: async () => {
       const seedQuizzes = await firstValueFrom(this.http.get<unknown>('data/quizzes.json'));
       if (!isQuizCollection(seedQuizzes)) {
-        throw new Error('The bundled quiz data has an invalid format.');
+        throw new Error(this.i18n.t('quizzes.error.invalidBundledData'));
       }
 
       const storedValue = localStorage.getItem(QUIZ_STORAGE_KEY);
@@ -24,15 +26,11 @@ export class QuizStore {
       try {
         storedQuizzes = JSON.parse(storedValue);
       } catch {
-        throw new Error(
-          'Saved quiz data is corrupted. Clear this site’s local data to restore the bundled quizzes.',
-        );
+        throw new Error(this.i18n.t('quizzes.error.corruptedSavedData'));
       }
 
       if (!isQuizCollection(storedQuizzes)) {
-        throw new Error(
-          'Saved quiz data has an invalid format. Clear this site’s local data to restore the bundled quizzes.',
-        );
+        throw new Error(this.i18n.t('quizzes.error.invalidSavedData'));
       }
 
       return storedQuizzes;
@@ -52,7 +50,7 @@ export class QuizStore {
 
   addQuiz(quiz: Quiz): boolean {
     if (!this.quizData.hasValue()) {
-      this.persistenceError.set('Quiz data is not ready yet. Please try saving again.');
+      this.persistenceError.set(this.i18n.t('quizzes.error.notReadySave'));
       return false;
     }
 
@@ -63,14 +61,14 @@ export class QuizStore {
 
   updateQuiz(quiz: Quiz): boolean {
     if (!this.quizData.hasValue()) {
-      this.persistenceError.set('Quiz data is not ready yet. Please try saving again.');
+      this.persistenceError.set(this.i18n.t('quizzes.error.notReadySave'));
       return false;
     }
 
     const currentQuizzes = this.quizData.value();
     const existingIndex = currentQuizzes.findIndex((item) => item.id === quiz.id);
     if (existingIndex === -1) {
-      this.persistenceError.set('This quiz could not be found. Please try again.');
+      this.persistenceError.set(this.i18n.t('quizzes.error.notFound'));
       return false;
     }
 
@@ -82,7 +80,7 @@ export class QuizStore {
 
   deleteQuiz(quizId: string): boolean {
     if (!this.quizData.hasValue()) {
-      this.persistenceError.set('Quiz data is not ready yet. Please try again.');
+      this.persistenceError.set(this.i18n.t('quizzes.error.notReadyRetry'));
       return false;
     }
 
@@ -96,7 +94,7 @@ export class QuizStore {
 
   importQuizzes(data: unknown): boolean {
     if (!isQuizCollection(data)) {
-      this.persistenceError.set('Imported file has an invalid format.');
+      this.persistenceError.set(this.i18n.t('quizzes.error.invalidImport'));
       return false;
     }
 
@@ -112,9 +110,7 @@ export class QuizStore {
       localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(quizzes));
     } catch (error) {
       console.error('Unable to save quiz data to local storage.', error);
-      this.persistenceError.set(
-        'Your quiz could not be saved on this device. Check available storage and try again.',
-      );
+      this.persistenceError.set(this.i18n.t('quizzes.error.saveFailed'));
       return false;
     }
 

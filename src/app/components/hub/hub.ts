@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18nService } from '../../i18n/i18n.service';
 import { AppCard } from '../shared/app-card/app-card';
 
 @Component({
@@ -7,4 +8,6 @@ import { AppCard } from '../shared/app-card/app-card';
   templateUrl: './hub.html',
   styleUrl: './hub.scss',
 })
-export class Hub {}
+export class Hub {
+  readonly i18n = inject(I18nService);
+}

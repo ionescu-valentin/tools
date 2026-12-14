@@ -1,0 +1,80 @@
+<div
+  class="crossword-board"
+  [attr.data-size]="puzzle().size"
+  [attr.data-lang]="language()"
+  [attr.data-active-word]="activeWordId()"
+  [style.--size]="puzzle().size"
+>
+  @for (cell of puzzle().cells; track cell.row + '-' + cell.col) {
+    @if (cell.kind === 'letter') {
+      <button
+        type="button"
+        class="board-cell letter-cell"
+        [class.solved]="solvedCellKeys().has(cellKey(cell))"
+        [class.wrong]="wrongCellKeys().has(cellKey(cell))"
+        [class.active]="activeCellKeys().has(cellKey(cell))"
+        [class.selected]="isActiveCell(cell.row, cell.col)"
+        [class.revealed]="revealed().has(cellKey(cell))"
+        [attr.data-row]="cell.row"
+        [attr.data-col]="cell.col"
+        [attr.aria-label]="cellLabel(cell.row, cell.col)"
+        [style.grid-row]="cell.row + 1 + ' / span 1'"
+        [style.grid-column]="cell.col + 1 + ' / span 1'"
+        (click)="selectCell(cell.row, cell.col)"
+      >
+        {{ letterFor(cell.row, cell.col) }}
+      </button>
+    } @else if (cell.kind === 'clue') {
+      @if (clueFor(cell); as clue) {
+        <button
+          type="button"
+          class="board-cell clue-block"
+          [class.active]="activeWordId() === clue.word.id"
+          [class.solved]="solvedWordIds().has(clue.word.id)"
+          [class.wrong]="wrongWordIds().has(clue.word.id)"
+          [attr.data-word-id]="clue.word.id"
+          [attr.data-answer]="clue.word.answer"
+          [attr.data-arrow]="clue.arrow"
+          [attr.aria-label]="clueLabel(clue.word.clue)"
+          [title]="clue.word.clue"
+          [style.grid-row]="cell.row + 1 + ' / span 1'"
+          [style.grid-column]="cell.col + 1 + ' / span 1'"
+          (click)="selectWord(clue.word.id)"
+        >
+          <span class="clue-text">{{ clue.word.clue }}</span>
+          <svg class="clue-arrow" viewBox="0 0 16 16" aria-hidden="true">
+            @switch (clue.arrow) {
+              @case ('down') {
+                <path d="M8 2v11" />
+                <path class="clue-arrow-head" d="M8 14l-3-3.2h6z" />
+              }
+              @case ('down-right') {
+                <path d="M8 2v6h5" />
+                <path class="clue-arrow-head" d="M14 8l-3.2-3v6z" />
+              }
+              @case ('right-down') {
+                <path d="M2 8h6v5" />
+                <path class="clue-arrow-head" d="M8 14l-3-3.2h6z" />
+              }
+              @case ('left-down') {
+                <path d="M14 8h-6v5" />
+                <path class="clue-arrow-head" d="M8 14l-3-3.2h6z" />
+              }
+              @default {
+                <path d="M2 8h11" />
+                <path class="clue-arrow-head" d="M14 8l-3.2-3v6z" />
+              }
+            }
+          </svg>
+        </button>
+      }
+    } @else {
+      <div
+        class="board-cell blocked-cell"
+        aria-hidden="true"
+        [style.grid-row]="cell.row + 1 + ' / span 1'"
+        [style.grid-column]="cell.col + 1 + ' / span 1'"
+      ></div>
+    }
+  }
+</div>

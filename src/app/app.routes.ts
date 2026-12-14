@@ -49,6 +49,18 @@ export const routes: Routes = [
     title: 'Present a quiz · Roundtable',
   },
   {
+    path: 'crosswords',
+    loadComponent: () =>
+      import('./components/crossword/crossword-menu').then((module) => module.CrosswordMenu),
+    title: 'Crosswords — Roundtable',
+  },
+  {
+    path: 'crosswords/play',
+    loadComponent: () =>
+      import('./components/crossword/crossword-game').then((module) => module.CrosswordGame),
+    title: 'Crossword — Roundtable',
+  },
+  {
     path: 'undercover',
     loadComponent: () =>
       import('./components/undercover/undercover-menu').then((module) => module.UndercoverMenu),

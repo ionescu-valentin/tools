@@ -1,13 +1,13 @@
 <section class="undercover-menu" aria-labelledby="undercover-menu-title">
   <header class="menu-heading">
-    <p class="eyebrow">UNDERCOVER</p>
-    <h1 id="undercover-menu-title">Your games.</h1>
-    <p class="tagline">Pick up where you left off, or start a fresh round.</p>
+    <p class="eyebrow">{{ i18n.t('undercover.eyebrow') }}</p>
+    <h1 id="undercover-menu-title">{{ i18n.t('undercover.menu.title') }}</h1>
+    <p class="tagline">{{ i18n.t('undercover.menu.tagline') }}</p>
   </header>
 
   <div class="game-list">
     @if (games().length === 0) {
-      <p class="empty-state">No saved games yet.</p>
+      <p class="empty-state">{{ i18n.t('undercover.menu.empty') }}</p>
     }
 
     @for (game of games(); track game.id) {
@@ -23,7 +23,7 @@
         <button
           class="saved-game-delete"
           type="button"
-          [attr.aria-label]="'Delete game'"
+          [attr.aria-label]="i18n.t('undercover.menu.delete')"
           (click)="deleteGame(game.id, $event)"
         >
           <span aria-hidden="true">×</span>
@@ -34,8 +34,8 @@
     <a class="new-game-card" routerLink="/undercover/new">
       <span class="new-game-mark" aria-hidden="true">+</span>
       <span class="new-game-copy">
-        <span class="new-game-title">New game</span>
-        <span class="new-game-hint">Set up players and start from scratch.</span>
+        <span class="new-game-title">{{ i18n.t('undercover.menu.newGame') }}</span>
+        <span class="new-game-hint">{{ i18n.t('undercover.menu.newGameHint') }}</span>
       </span>
     </a>
   </div>

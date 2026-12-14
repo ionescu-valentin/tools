@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import type { TranslationKey } from '../i18n/en';
 import type {
   LocalizedWordPair,
   UndercoverPlayer,
@@ -49,36 +50,40 @@ export function hasDuplicateNames(names: readonly string[]): boolean {
   return false;
 }
 
-export function validatePlayerNames(names: readonly string[]): string | null {
+/** Returns a translation key (see `undercover.validation.*`) or null when valid. */
+export function validatePlayerNames(names: readonly string[]): TranslationKey | null {
   if (names.length < MIN_PLAYERS) {
-    return `Use at least ${MIN_PLAYERS} players.`;
+    return 'undercover.validation.minPlayers';
   }
   if (names.some((name) => normalizePlayerName(name).length === 0)) {
-    return 'Enter a name for every player.';
+    return 'undercover.validation.everyName';
   }
   if (hasDuplicateNames(names)) {
-    return 'Each player needs a different name.';
+    return 'undercover.validation.duplicateNames';
   }
   return null;
 }
 
-/** Counts must be whole numbers, include at least one impostor, and leave a civilian. */
+/**
+ * Counts must be whole numbers, include at least one impostor, and leave a
+ * civilian. Returns a translation key (see `undercover.validation.*`) or null.
+ */
 export function validateRoleCounts(
   undercoverCount: number,
   mrWhiteCount: number,
   playerCount: number,
-): string | null {
+): TranslationKey | null {
   if (!Number.isInteger(undercoverCount) || undercoverCount < 0) {
-    return 'Undercover count must be a whole number of zero or more.';
+    return 'undercover.validation.undercoverWhole';
   }
   if (!Number.isInteger(mrWhiteCount) || mrWhiteCount < 0) {
-    return 'Mr White count must be a whole number of zero or more.';
+    return 'undercover.validation.mrWhiteWhole';
   }
   if (undercoverCount + mrWhiteCount < 1) {
-    return 'Add at least one impostor: an undercover or Mr White.';
+    return 'undercover.validation.atLeastOneImpostor';
   }
   if (undercoverCount + mrWhiteCount > playerCount - 1) {
-    return 'Leave at least one civilian: too many impostors for this player count.';
+    return 'undercover.validation.leaveCivilian';
   }
   return null;
 }
@@ -145,14 +150,14 @@ export function isImpostor(role: UndercoverRole): boolean {
   return role === 'undercover' || role === 'mr-white';
 }
 
-export function roleLabel(role: UndercoverRole): 'Civilian' | 'Undercover' | 'Mr White' {
+export function roleLabelKey(role: UndercoverRole): TranslationKey {
   switch (role) {
     case 'civilian':
-      return 'Civilian';
+      return 'undercover.role.civilian';
     case 'undercover':
-      return 'Undercover';
+      return 'undercover.role.undercover';
     case 'mr-white':
-      return 'Mr White';
+      return 'undercover.role.mrWhite';
   }
 }
 
@@ -178,15 +183,15 @@ export function evaluateWinner(players: readonly UndercoverPlayer[]): WinEvaluat
   // Defensive: no survivors means no impostors remain, so the civilians have won
   // and no count comparison can produce a misleading result.
   if (alive.length === 0 || impostorCount === 0) {
-    return { winner: 'civilians', reason: 'Every impostor has been found.' };
+    return { winner: 'civilians', reason: 'undercover.winner.reason.allFound' };
   }
   if (impostorCount >= civilianCount) {
     return {
       winner: 'impostors',
       reason:
         impostorCount === 1
-          ? 'The impostor now matches or outnumbers the civilians.'
-          : 'The impostors now match or outnumber the civilians.',
+          ? 'undercover.winner.reason.parityOne'
+          : 'undercover.winner.reason.parityMany',
     };
   }
   return { winner: null, reason: '' };
@@ -196,20 +201,20 @@ export function winnerHeading(
   winner: UndercoverWinner,
   totalUndercover: number,
   totalMrWhite: number,
-): string {
+): TranslationKey {
   if (winner === 'civilians') {
-    return 'The civilians win.';
+    return 'undercover.winner.civilians';
   }
   if (totalUndercover === 1 && totalMrWhite === 0) {
-    return 'The undercover wins.';
+    return 'undercover.winner.undercover';
   }
   if (totalUndercover === 0 && totalMrWhite === 1) {
-    return 'Mr White wins.';
+    return 'undercover.winner.mrWhite';
   }
   if (totalUndercover + totalMrWhite === 0) {
-    return 'The impostors win.';
+    return 'undercover.winner.impostors';
   }
-  return 'The undercover team wins.';
+  return 'undercover.winner.undercoverTeam';
 }
 
 export function formatTimer(totalSeconds: number): string {

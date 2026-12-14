@@ -3,19 +3,19 @@
     <div class="quiz-card-content">
       <div class="card-meta">
         <span class="quiz-number">{{ number() }}</span>
-        <span>{{ quiz().questions.length }} questions</span>
+        <span>{{ questionCountLabel() }}</span>
       </div>
       <h2>{{ quiz().title }}</h2>
       <p>{{ description() }}</p>
       <div class="card-actions">
         <a matButton="outlined" [routerLink]="['/quizzes', quiz().id, 'present']">
-          Present quiz <span aria-hidden="true">→</span>
+          {{ i18n.t('quizzes.present') }} <span aria-hidden="true">→</span>
         </a>
         <div class="icon-actions">
           <a
             matIconButton
             [routerLink]="['/quizzes', quiz().id, 'edit']"
-            aria-label="Edit quiz"
+            [attr.aria-label]="i18n.t('quizzes.editAria')"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
@@ -25,7 +25,7 @@
             matIconButton
             type="button"
             (click)="deleteQuiz()"
-            aria-label="Delete quiz"
+            [attr.aria-label]="i18n.t('quizzes.deleteAria')"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />

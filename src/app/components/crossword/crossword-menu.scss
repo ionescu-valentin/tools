@@ -1,0 +1,149 @@
+:host {
+  display: block;
+}
+
+.crossword-menu {
+  width: min(100% - 1.25rem, 680px);
+  margin-inline: auto;
+  padding: 0.5rem 0 calc(2rem + env(safe-area-inset-bottom, 0px));
+}
+
+.menu-topbar {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.crossword-app-label {
+  color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.menu-heading {
+  margin-bottom: 1.25rem;
+}
+
+.menu-heading .eyebrow {
+  margin: 0 0 0.65rem;
+  color: var(--clay);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+}
+
+.menu-heading h1 {
+  margin: 0;
+}
+
+.tagline {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.setup-card {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: color-mix(in srgb, white 45%, var(--page));
+}
+
+.field-block + .field-block {
+  margin-top: 1.1rem;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.level-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.level-card {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.level-card.active {
+  border-color: var(--clay);
+  background: color-mix(in srgb, var(--clay) 7%, white);
+}
+
+.level-title {
+  font-weight: 600;
+}
+
+.level-detail {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.level-card:focus-visible,
+.start-button:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 2px;
+}
+
+.start-button {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 1.25rem;
+}
+
+.language-note {
+  margin: 0.9rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.how-it-works {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.how-it-works h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.05rem;
+}
+
+.how-it-works ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 601px) {
+  .setup-card {
+    padding: 1.25rem;
+  }
+}

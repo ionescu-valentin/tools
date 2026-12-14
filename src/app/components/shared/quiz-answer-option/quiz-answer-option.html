@@ -3,7 +3,9 @@
     <span class="answer-letter">{{ answerLetter(letter()) }}</span>
     <span class="answer-text">{{ answer().text }}</span>
     @if (answer().isCorrect) {
-      <span class="correct-label" aria-label="Correct answer">✓ Correct</span>
+      <span class="correct-label" [attr.aria-label]="i18n.t('editor.answer.correctAria')">
+        ✓ {{ i18n.t('editor.answer.correct') }}
+      </span>
     }
   </mat-card-content>
 </mat-card>

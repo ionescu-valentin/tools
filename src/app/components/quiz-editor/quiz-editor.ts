@@ -17,6 +17,7 @@ import {
   quizToQuizEditorFormData,
 } from '../../utils/quiz-form.utils';
 import { QuizStore } from '../../services/quiz-store.service';
+import { I18nService } from '../../i18n/i18n.service';
 import { FeedbackPanel } from '../shared/feedback-panel/feedback-panel';
 import { QuizQuestionEditor } from '../shared/quiz-question-editor/quiz-question-editor';
 
@@ -38,6 +39,7 @@ export class QuizEditor {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   readonly quizStore = inject(QuizStore);
+  readonly i18n = inject(I18nService);
 
   private readonly quizId = toSignal(
     this.route.paramMap.pipe(

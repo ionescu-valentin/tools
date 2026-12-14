@@ -90,6 +90,41 @@
   white-space: nowrap;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+}
+
+.language-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.language-toggle:hover {
+  border-color: var(--clay);
+  color: var(--clay);
+}
+
+.language-toggle:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 2px;
+}
+
 .all-apps-link:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -134,3 +169,10 @@
     font-size: 0.72rem;
   }
 }
+
+@media (max-width: 380px) {
+  .brand-name {
+    display: none;
+  }
+}
+

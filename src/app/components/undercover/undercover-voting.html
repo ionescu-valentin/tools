@@ -1,7 +1,9 @@
 <section class="voting-panel" aria-labelledby="voting-title">
   <div class="phase-topline">
-    <span class="eyebrow">VOTE</span>
-    <span class="round-label">Round {{ roundNumber() }}</span>
+    <span class="eyebrow">{{ i18n.t('undercover.voting.eyebrow') }}</span>
+    <span class="round-label">{{
+      i18n.t('undercover.voting.round', { round: roundNumber() })
+    }}</span>
   </div>
 
   @if (elimination(); as reveal) {
@@ -18,20 +20,28 @@
 
     <div class="sticky-action">
       @if (winnerLabel()) {
-        <button matButton="filled" type="button" (click)="showResults.emit()">See results</button>
+        <button matButton="filled" type="button" (click)="showResults.emit()">
+          {{ i18n.t('undercover.voting.seeResults') }}
+        </button>
       } @else {
         <button matButton="filled" type="button" (click)="continueRound.emit()">
-          Continue to next round
+          {{ i18n.t('undercover.voting.continue') }}
         </button>
       }
     </div>
   } @else {
-    <h1 id="voting-title">Round {{ roundNumber() }} — who is the impostor?</h1>
+    <h1 id="voting-title">
+      {{ i18n.t('undercover.voting.title', { round: roundNumber() }) }}
+    </h1>
     <p class="instruction">
-      Choose one player to eliminate. Only players still in the game can be voted for.
+      {{ i18n.t('undercover.voting.instruction') }}
     </p>
 
-    <div class="player-choices" role="group" aria-label="Choose a player to eliminate">
+    <div
+      class="player-choices"
+      role="group"
+      [attr.aria-label]="i18n.t('undercover.voting.chooseAria')"
+    >
       @for (player of alivePlayers(); track player.id) {
         <button
           type="button"
@@ -53,9 +63,9 @@
         (click)="confirmElimination.emit()"
       >
         @if (selectedPlayer(); as selected) {
-          Eliminate {{ selected.name }}
+          {{ i18n.t('undercover.voting.eliminateNamed', { name: selected.name }) }}
         } @else {
-          Eliminate player
+          {{ i18n.t('undercover.voting.eliminate') }}
         }
       </button>
     </div>

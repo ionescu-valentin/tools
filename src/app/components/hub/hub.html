@@ -1,16 +1,16 @@
 <section class="page-width page-section hub">
   <header class="hub-hero">
-    <p class="eyebrow">THE ROUNDTABLE COLLECTION</p>
-    <h1>One table. A few good ways to play.</h1>
-    <p>A small collection of local-first apps for curious evenings.</p>
+    <p class="eyebrow">{{ i18n.t('hub.eyebrow') }}</p>
+    <h1>{{ i18n.t('hub.title') }}</h1>
+    <p>{{ i18n.t('hub.subtitle') }}</p>
   </header>
 
   <div class="app-grid">
     <app-app-card
-      eyebrow="QUIZZES"
-      title="Quiz Maker"
-      description="Write your own questions or present a bundled quiz. Everything stays on this device."
-      actionLabel="Open quiz maker"
+      [eyebrow]="i18n.t('hub.quiz.eyebrow')"
+      [title]="i18n.t('hub.quiz.title')"
+      [description]="i18n.t('hub.quiz.description')"
+      [actionLabel]="i18n.t('hub.quiz.action')"
       routerLink="/quizzes"
     >
       <svg
@@ -32,10 +32,10 @@
     </app-app-card>
 
     <app-app-card
-      eyebrow="PARTY GAME"
-      title="Undercover"
-      description="Everyone gets a secret word except the undercover and Mr White. Talk it out and find who doesn't belong."
-      actionLabel="Play Undercover"
+      [eyebrow]="i18n.t('hub.undercover.eyebrow')"
+      [title]="i18n.t('hub.undercover.title')"
+      [description]="i18n.t('hub.undercover.description')"
+      [actionLabel]="i18n.t('hub.undercover.action')"
       routerLink="/undercover"
       accent="clay"
     >
@@ -55,10 +55,36 @@
         <circle cx="12" cy="12" r="2.6" />
       </svg>
     </app-app-card>
+
+    <app-app-card
+      [eyebrow]="i18n.t('hub.crosswords.eyebrow')"
+      [title]="i18n.t('hub.crosswords.title')"
+      [description]="i18n.t('hub.crosswords.description')"
+      [actionLabel]="i18n.t('hub.crosswords.action')"
+      routerLink="/crosswords"
+    >
+      <svg
+        class="hub-icon"
+        viewBox="0 0 24 24"
+        width="28"
+        height="28"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="3" y="3" width="18" height="18" rx="1" />
+        <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
+      </svg>
+    </app-app-card>
   </div>
 
   <div class="hub-note">
     <span class="hub-note-mark" aria-hidden="true">•••</span>
-    <p><strong>More at the table soon.</strong> New games and small tools are on the way.</p>
+    <p>
+      <strong>{{ i18n.t('hub.note.strong') }}</strong> {{ i18n.t('hub.note.text') }}
+    </p>
   </div>
 </section>

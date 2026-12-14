@@ -1,24 +1,28 @@
 <section class="setup-panel" aria-labelledby="setup-title">
   <div class="page-heading">
     <div>
-      <p class="eyebrow">GAME SETUP</p>
-      <h1 id="setup-title">Gather around.</h1>
-      <p>Add the players, choose your impostors, then pass the device when you're ready.</p>
+      <p class="eyebrow">{{ i18n.t('undercover.setup.eyebrow') }}</p>
+      <h1 id="setup-title">{{ i18n.t('undercover.setup.title') }}</h1>
+      <p>{{ i18n.t('undercover.setup.intro') }}</p>
     </div>
   </div>
 
   <div class="setup-stack">
     <div class="players-block">
       <div class="section-heading">
-        <h2>Players</h2>
-        <span class="count">{{ playerCount() }} players</span>
+        <h2>{{ i18n.t('undercover.setup.players') }}</h2>
+        <span class="count">{{
+          i18n.t('undercover.setup.playerCount', { count: playerCount() })
+        }}</span>
       </div>
 
       <div class="player-list">
         @for (player of form().playerNames; track $index; let index = $index) {
           <div class="player-row">
             <mat-form-field appearance="outline">
-              <mat-label>Player {{ index + 1 }} name</mat-label>
+              <mat-label>{{
+                i18n.t('undercover.setup.playerName', { number: index + 1 })
+              }}</mat-label>
               <input matInput type="text" [formField]="player.name" autocomplete="off" />
             </mat-form-field>
             <button
@@ -26,7 +30,7 @@
               type="button"
               class="remove-player"
               [disabled]="!canRemovePlayer()"
-              [attr.aria-label]="'Remove player ' + (index + 1)"
+              [attr.aria-label]="i18n.t('undercover.setup.removePlayer', { number: index + 1 })"
               (click)="removePlayer.emit(index)"
             >
               <span aria-hidden="true">×</span>
@@ -36,25 +40,25 @@
       </div>
 
       <button matButton="outlined" type="button" class="add-player" (click)="addPlayer.emit()">
-        + Add player
+        + {{ i18n.t('undercover.setup.addPlayer') }}
       </button>
     </div>
 
     <div class="rules-block">
       <div class="section-heading">
-        <h2>The rules</h2>
+        <h2>{{ i18n.t('undercover.setup.rules') }}</h2>
       </div>
 
       <div class="stepper-grid">
         <div class="stepper-card">
-          <h3>Undercover</h3>
-          <p class="stepper-copy">Gets a similar word and tries to blend in.</p>
+          <h3>{{ i18n.t('undercover.role.undercover') }}</h3>
+          <p class="stepper-copy">{{ i18n.t('undercover.setup.undercoverCopy') }}</p>
           <div class="stepper-control">
             <button
               matIconButton
               type="button"
               [disabled]="undercoverCount() <= 0"
-              aria-label="Fewer undercover"
+              [attr.aria-label]="i18n.t('undercover.setup.fewerUndercover')"
               (click)="undercoverCountChange.emit(undercoverCount() - 1)"
             >
               <span aria-hidden="true">−</span>
@@ -64,7 +68,7 @@
               matIconButton
               type="button"
               [disabled]="undercoverCount() >= maxUndercoverCount()"
-              aria-label="More undercover"
+              [attr.aria-label]="i18n.t('undercover.setup.moreUndercover')"
               (click)="undercoverCountChange.emit(undercoverCount() + 1)"
             >
               <span aria-hidden="true">+</span>
@@ -73,14 +77,14 @@
         </div>
 
         <div class="stepper-card">
-          <h3>Mr White</h3>
-          <p class="stepper-copy">Gets no word and must listen and bluff.</p>
+          <h3>{{ i18n.t('undercover.role.mrWhite') }}</h3>
+          <p class="stepper-copy">{{ i18n.t('undercover.setup.mrWhiteCopy') }}</p>
           <div class="stepper-control">
             <button
               matIconButton
               type="button"
               [disabled]="mrWhiteCount() <= 0"
-              aria-label="Fewer Mr White"
+              [attr.aria-label]="i18n.t('undercover.setup.fewerMrWhite')"
               (click)="mrWhiteCountChange.emit(mrWhiteCount() - 1)"
             >
               <span aria-hidden="true">−</span>
@@ -90,7 +94,7 @@
               matIconButton
               type="button"
               [disabled]="mrWhiteCount() >= maxMrWhiteCount()"
-              aria-label="More Mr White"
+              [attr.aria-label]="i18n.t('undercover.setup.moreMrWhite')"
               (click)="mrWhiteCountChange.emit(mrWhiteCount() + 1)"
             >
               <span aria-hidden="true">+</span>
@@ -100,20 +104,11 @@
       </div>
 
       <div class="field-block">
-        <label for="word-category">Word category</label>
+        <label for="word-category">{{ i18n.t('undercover.setup.category') }}</label>
         <select id="word-category" class="select-control" (change)="onCategoryChange($event)">
           @for (option of categories(); track option) {
-            <option [value]="option" [selected]="option === category()">{{ option }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="field-block">
-        <label for="word-language">Word language</label>
-        <select id="word-language" class="select-control" (change)="onLanguageChange($event)">
-          @for (option of languages(); track option.value) {
-            <option [value]="option.value" [selected]="option.value === language()">
-              {{ option.label }}
+            <option [value]="option" [selected]="option === category()">
+              {{ categoryLabel(option) }}
             </option>
           }
         </select>
@@ -122,13 +117,13 @@
       <label class="toggle-block">
         <input
           type="checkbox"
-          aria-label="Mr White can start"
+          [attr.aria-label]="i18n.t('undercover.setup.mrWhiteCanStart')"
           [checked]="mrWhiteCanStart()"
           (change)="onMrWhiteCanStartChange($event)"
         />
         <span class="toggle-copy">
-          <span class="toggle-title">Mr White can start</span>
-          <span class="toggle-hint">Allow Mr White to be picked as the discussion starter.</span>
+          <span class="toggle-title">{{ i18n.t('undercover.setup.mrWhiteCanStart') }}</span>
+          <span class="toggle-hint">{{ i18n.t('undercover.setup.mrWhiteCanStartHint') }}</span>
         </span>
       </label>
 
@@ -142,11 +137,11 @@
   <div class="sticky-action setup-actions">
     @if (canResume()) {
       <button matButton="outlined" type="button" class="resume-button" (click)="resumeGame.emit()">
-        Back to game
+        {{ i18n.t('undercover.setup.resume') }}
       </button>
     }
     <button matButton="filled" type="button" [disabled]="!canStart()" (click)="startGame.emit()">
-      Start game
+      {{ i18n.t('undercover.setup.start') }}
     </button>
   </div>
 </section>

@@ -1,22 +1,22 @@
 <section class="page-width page-section presentation">
   @if (quizStore.loading()) {
-    <mat-progress-bar mode="indeterminate" aria-label="Loading quiz" />
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="i18n.t('presenter.loading')" />
   } @else if (quizStore.error(); as error) {
-    <app-feedback-panel title="We couldn’t open this quiz." [message]="error">
-      <a matButton="filled" routerLink="/quizzes">Back to your quizzes</a>
+    <app-feedback-panel [title]="i18n.t('presenter.error.title')" [message]="error">
+      <a matButton="filled" routerLink="/quizzes">{{ i18n.t('presenter.backToQuizzes') }}</a>
     </app-feedback-panel>
   } @else if (quiz(); as activeQuiz) {
     @if (question(); as activeQuestion) {
       <div class="presentation-topline">
-        <a matButton="text" routerLink="/quizzes">← Quiz library</a>
-        <span>HOST VIEW</span>
+        <a matButton="text" routerLink="/quizzes">← {{ i18n.t('presenter.quizLibrary') }}</a>
+        <span>{{ i18n.t('presenter.hostView') }}</span>
       </div>
 
       <header class="presentation-heading">
         <p class="eyebrow">{{ activeQuiz.title }}</p>
         <div class="progress-copy">
-          <span>Question {{ questionNumber() }}</span>
-          <span>of {{ activeQuiz.questions.length }}</span>
+          <span>{{ i18n.t('presenter.question', { number: questionNumber() }) }}</span>
+          <span>{{ i18n.t('presenter.ofTotal', { total: activeQuiz.questions.length }) }}</span>
         </div>
         <mat-progress-bar
           mode="determinate"
@@ -27,35 +27,37 @@
 
       <app-quiz-question-slide [question]="activeQuestion" />
 
-      <nav class="presentation-controls" aria-label="Quiz question navigation">
+      <nav class="presentation-controls" [attr.aria-label]="i18n.t('presenter.navigation')">
         <button
           matButton="outlined"
           type="button"
           (click)="previousQuestion()"
           [disabled]="!hasPreviousQuestion()"
         >
-          ← Previous
+          ← {{ i18n.t('presenter.previous') }}
         </button>
         @if (hasNextQuestion()) {
-          <button matButton="filled" type="button" (click)="nextQuestion()">Next question →</button>
+          <button matButton="filled" type="button" (click)="nextQuestion()">
+            {{ i18n.t('presenter.nextQuestion') }} →
+          </button>
         } @else {
-          <a matButton="filled" routerLink="/quizzes">Finish presentation</a>
+          <a matButton="filled" routerLink="/quizzes">{{ i18n.t('presenter.finish') }}</a>
         }
       </nav>
     } @else {
       <app-feedback-panel
-        title="This quiz has no questions yet."
-        message="Choose another quiz from your library."
+        [title]="i18n.t('presenter.empty.title')"
+        [message]="i18n.t('presenter.empty.message')"
       >
-        <a matButton="filled" routerLink="/quizzes">Back to your quizzes</a>
+        <a matButton="filled" routerLink="/quizzes">{{ i18n.t('presenter.backToQuizzes') }}</a>
       </app-feedback-panel>
     }
   } @else {
     <app-feedback-panel
-      title="That quiz isn’t in your library."
-      message="It may have been removed or the link may be out of date."
+      [title]="i18n.t('presenter.missing.title')"
+      [message]="i18n.t('presenter.missing.message')"
     >
-      <a matButton="filled" routerLink="/quizzes">Back to your quizzes</a>
+      <a matButton="filled" routerLink="/quizzes">{{ i18n.t('presenter.backToQuizzes') }}</a>
     </app-feedback-panel>
   }
 </section>

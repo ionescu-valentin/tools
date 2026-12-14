@@ -1,4 +1,4 @@
-import { Component, computed, forwardRef, input, output } from '@angular/core';
+import { Component, computed, forwardRef, inject, input, output } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import type { FieldTree } from '@angular/forms/signals';
 import type { QuizAnswerFormData, QuizQuestionFormData } from '../../../types/quiz-form.types';
+import { I18nService } from '../../../i18n/i18n.service';
 import { answerLetter } from '../../../utils/answer-letter.utils';
 import { QuizAnswerField } from '../quiz-answer-field/quiz-answer-field';
 
@@ -24,6 +25,7 @@ import { QuizAnswerField } from '../quiz-answer-field/quiz-answer-field';
   styleUrl: './quiz-question-editor.scss',
 })
 export class QuizQuestionEditor {
+  readonly i18n = inject(I18nService);
   readonly question = input.required<FieldTree<QuizQuestionFormData>>();
   readonly questionNumber = input.required<number>();
   readonly canRemove = input(false);
