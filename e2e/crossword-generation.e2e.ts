@@ -43,7 +43,7 @@ test('crossword generation builds valid, connected grids at every level', () => 
     const config = CROSSWORD_LEVELS[level];
 
     for (let seed = 1; seed <= 12; seed += 1) {
-      const puzzle = generateCrossword(WORDS, config, seededRng(seed));
+      const puzzle = generateCrossword(WORDS, config, seededRng(seed), { miniFill: false });
       const context = `${level} seed ${seed}`;
 
       expect(puzzle.size, context).toBe(config.size);
@@ -78,7 +78,10 @@ test('crossword generation builds valid, connected grids at every level', () => 
         expect(cluesByWord.has(word.id), `${context} ${word.answer} clue`).toBe(true);
       }
       const clueWords = new Set<string>();
-      const occupied = new Set<string>();
+      const cluesByCell = new Map<
+        string,
+        Array<(typeof puzzle.clues)[number]>
+      >();
       for (const clue of puzzle.clues) {
         const word = puzzle.words.find((entry) => entry.id === clue.wordId);
         expect(word, `${context} clue word`).toBeTruthy();
@@ -107,28 +110,112 @@ test('crossword generation builds valid, connected grids at every level', () => 
         expect(clueWords.has(clue.wordId), `${context} duplicate clue`).toBe(false);
         clueWords.add(clue.wordId);
 
-        for (let row = clue.row; row < clue.row + clue.rows; row += 1) {
-          for (let col = clue.col; col < clue.col + clue.cols; col += 1) {
-            expect(row, context).toBeGreaterThanOrEqual(0);
-            expect(col, context).toBeGreaterThanOrEqual(0);
-            expect(row, context).toBeLessThan(puzzle.size);
-            expect(col, context).toBeLessThan(puzzle.size);
+        expect(clue.row, context).toBeGreaterThanOrEqual(0);
+        expect(clue.col, context).toBeGreaterThanOrEqual(0);
+        expect(clue.row, context).toBeLessThan(puzzle.size);
+        expect(clue.col, context).toBeLessThan(puzzle.size);
+        const key = `${clue.row},${clue.col}`;
+        expect(letterCells.has(key), `${context} clue over letter`).toBe(false);
+        const cellClues = cluesByCell.get(key) ?? [];
+        cellClues.push(clue);
+        cluesByCell.set(key, cellClues);
+      }
 
-            const key = `${row},${col}`;
-            expect(letterCells.has(key), `${context} clue over letter`).toBe(false);
-            expect(occupied.has(key), `${context} overlapping clues`).toBe(false);
-            occupied.add(key);
-          }
+      for (const [key, cellClues] of cluesByCell) {
+        expect(cellClues.length, `${context} clues at ${key}`).toBeLessThanOrEqual(2);
+        if (cellClues.length === 2) {
+          const arrows = cellClues.map((clue) => clue.arrow).sort();
+          expect(arrows, `${context} shared clue arrows at ${key}`).toEqual([
+            'down',
+            'right',
+          ]);
         }
       }
     }
   }
 });
 
+test('a selected theme biases answers without replacing the generic fill', () => {
+  const themeWords = WORDS.filter(
+    (word) => word.answer.length >= 4 && word.answer.length <= 6,
+  );
+  const config = CROSSWORD_LEVELS.easy;
+
+  for (let seed = 1; seed <= 3; seed += 1) {
+    const puzzle = generateCrossword(WORDS, config, seededRng(seed), {
+      themeWords,
+      themeId: 'animals',
+      miniFill: false,
+    });
+    const themedWords = puzzle.words.filter((word) => word.theme);
+    const totalLetters = puzzle.words.reduce(
+      (total, word) => total + word.answer.length,
+      0,
+    );
+    const themeLetters = themedWords.reduce(
+      (total, word) => total + word.answer.length,
+      0,
+    );
+
+    expect(puzzle.themeId).toBe('animals');
+    expect(themedWords.length, `seed ${seed} themed answers`).toBeGreaterThanOrEqual(5);
+    expect(themeLetters / totalLetters, `seed ${seed} theme letter share`).toBeGreaterThan(
+      0.3,
+    );
+    expect(themedWords.length, `seed ${seed} still has generic fill`).toBeLessThan(
+      puzzle.words.length,
+    );
+  }
+});
+
+test('difficulty changes vocabulary, not only grid size', () => {
+  const base = {
+    size: 9,
+    wordCount: 20,
+    maxWords: 24,
+    seconds: 360,
+    maxWordLength: 9,
+    themeShare: 0,
+  };
+
+  let easyLength = 0;
+  let hardLength = 0;
+  let easyCount = 0;
+  let hardCount = 0;
+  for (let seed = 1; seed <= 8; seed += 1) {
+    const easy = generateCrossword(
+      WORDS,
+      { ...base, difficulty: 'easy' },
+      seededRng(seed),
+      { miniFill: false },
+    );
+    const hard = generateCrossword(
+      WORDS,
+      { ...base, difficulty: 'hard' },
+      seededRng(seed),
+      { miniFill: false },
+    );
+    for (const word of easy.words) {
+      easyLength += word.answer.length;
+      easyCount += 1;
+    }
+    for (const word of hard.words) {
+      hardLength += word.answer.length;
+      hardCount += 1;
+    }
+  }
+
+  expect(hardCount, 'hard placed answers').toBeGreaterThan(0);
+  expect(easyCount, 'easy placed answers').toBeGreaterThan(0);
+  expect(hardLength / hardCount, 'hard average answer length').toBeGreaterThan(
+    easyLength / easyCount + 0.4,
+  );
+});
+
 test('the same seed produces the same puzzle', () => {
   const config = CROSSWORD_LEVELS.medium;
-  const first = generateCrossword(WORDS, config, seededRng(42));
-  const second = generateCrossword(WORDS, config, seededRng(42));
+  const first = generateCrossword(WORDS, config, seededRng(42), { miniFill: false });
+  const second = generateCrossword(WORDS, config, seededRng(42), { miniFill: false });
 
   expect(second.words.map((word) => word.answer)).toEqual(
     first.words.map((word) => word.answer),

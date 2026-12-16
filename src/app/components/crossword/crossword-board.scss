@@ -1,8 +1,11 @@
 :host {
+  --crossword-select: #2f5f96;
   display: block;
 }
 
 .crossword-board {
+  --clue-font: Tahoma, 'Segoe UI', Arial, sans-serif;
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(var(--size), minmax(0, 1fr));
   grid-template-rows: repeat(var(--size), minmax(0, 1fr));
@@ -49,7 +52,7 @@
 }
 
 .board-cell.active {
-  background: color-mix(in srgb, var(--clay) 9%, white);
+  background: color-mix(in srgb, var(--crossword-select) 10%, white);
 }
 
 .board-cell.solved {
@@ -63,7 +66,7 @@
 }
 
 .board-cell.selected {
-  box-shadow: inset 0 0 0 2px var(--clay);
+  box-shadow: inset 0 0 0 2px var(--crossword-select);
 }
 
 .board-cell.revealed::after {
@@ -94,11 +97,11 @@
   position: relative;
   z-index: 2;
   display: block;
-  padding: 2px 2px 5px;
+  padding: 1px 2px clamp(2px, calc(100cqw / var(--size) * 0.1), 5px);
   overflow: visible;
   background: color-mix(in srgb, white 90%, var(--page));
   color: var(--ink);
-  font-family: inherit;
+  font-family: var(--clue-font);
   font-size: inherit;
   font-weight: 400;
   line-height: 1;
@@ -112,8 +115,71 @@
 }
 
 .clue-block.active {
-  background: color-mix(in srgb, var(--clay) 9%, white);
-  box-shadow: inset 0 0 0 2px var(--clay);
+  background: color-mix(in srgb, var(--crossword-select) 10%, white);
+  box-shadow: inset 0 0 0 2px var(--crossword-select);
+}
+
+.clue-block.active .clue-arrow {
+  color: var(--crossword-select);
+}
+
+.clue-pair {
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: visible;
+  background: color-mix(in srgb, white 90%, var(--page));
+  color: var(--ink);
+  font-family: var(--clue-font);
+  text-align: left;
+}
+
+.clue-half {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  padding: 0 2px;
+  overflow: visible;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.clue-half:last-child {
+  border-bottom: 0;
+}
+
+.clue-half:hover {
+  background: white;
+}
+
+.clue-half .clue-text {
+  line-height: 1.04;
+}
+
+.clue-pair .clue-block.active {
+  background: color-mix(in srgb, var(--crossword-select) 12%, white);
+  box-shadow: none;
+}
+
+.clue-pair .clue-block.solved {
+  background: color-mix(in srgb, #4f7d5a 16%, white);
+}
+
+.clue-pair .clue-block.wrong {
+  background: color-mix(in srgb, var(--clay) 14%, white);
+}
+
+.clue-half:focus-visible {
+  outline: 2px solid var(--crossword-select);
+  outline-offset: -2px;
+  z-index: 3;
 }
 
 .clue-block.solved {
@@ -127,19 +193,18 @@
 
 .clue-text {
   display: block;
-  max-height: 100%;
-  overflow: hidden;
-  font-size: clamp(4.5px, 0.85vw + 2.2px, 7.5px);
-  line-height: 1.03;
-  letter-spacing: 0.01em;
-  overflow-wrap: anywhere;
+  font-family: var(--clue-font);
+  font-size: clamp(8px, calc(100cqw / var(--size) * 0.23), 12.5px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0;
 }
 
 .clue-arrow {
   position: absolute;
   z-index: 5;
-  width: 36%;
-  height: 36%;
+  width: clamp(8px, 36%, 22px);
+  aspect-ratio: 1;
   color: var(--clay);
   fill: none;
   stroke: currentColor;
@@ -155,17 +220,20 @@
   stroke: none;
 }
 
-/* Straight arrows sit half in / half out; elbows reach further toward the word. */
 .clue-block[data-arrow='right'] .clue-arrow {
   top: 50%;
-  right: -18%;
+  right: -26%;
   transform: translateY(-50%);
 }
 
 .clue-block[data-arrow='down'] .clue-arrow {
-  bottom: -18%;
+  bottom: -26%;
   left: 50%;
   transform: translateX(-50%);
+}
+
+.clue-half[data-arrow='down'] .clue-arrow {
+  bottom: -52%;
 }
 
 .clue-block[data-arrow='down-right'] .clue-arrow {
@@ -191,7 +259,7 @@
 }
 
 .board-cell:focus-visible {
-  outline: 2px solid var(--clay);
+  outline: 2px solid var(--crossword-select);
   outline-offset: -2px;
   z-index: 3;
 }

@@ -3,21 +3,30 @@
     <a class="crossword-app-label" routerLink="/crosswords">{{ i18n.t('crosswords.appLabel') }}</a>
 
     <div class="topbar-stats">
-      <span class="stat">
-        <span class="stat-label">{{ i18n.t('crosswords.game.time') }}</span>
-        <span class="stat-value" role="timer">{{ timerLabel() }}</span>
-      </span>
+      @if (timed()) {
+        <span class="stat">
+          <span class="stat-label">{{ i18n.t('crosswords.game.time') }}</span>
+          <span class="stat-value" role="timer">{{ timerLabel() }}</span>
+        </span>
+      } @else {
+        <span class="stat free-play-stat">
+          <span class="stat-label">{{ i18n.t('crosswords.game.mode') }}</span>
+          <span class="stat-value">{{ i18n.t('crosswords.game.freePlay') }}</span>
+        </span>
+      }
       <span class="stat">
         <span class="stat-label">{{ i18n.t('crosswords.game.correct') }}</span>
         <span class="stat-value">{{ solvedCount() }}/{{ puzzle().words.length }}</span>
       </span>
-      @if (!finished()) {
+      @if (!finished() && timed()) {
         <button matButton="outlined" type="button" (click)="togglePause()">
           {{ paused() ? i18n.t('crosswords.game.resume') : i18n.t('crosswords.game.pause') }}
         </button>
       }
     </div>
   </header>
+
+  <p class="theme-line">{{ i18n.t('crosswords.game.theme', { theme: themeLabel() }) }}</p>
 
   @if (finished()) {
     <section class="result-panel" aria-labelledby="crossword-result-title">
@@ -32,14 +41,24 @@
         }}
       </h1>
       <p class="result-copy">
-        {{
-          i18n.t('crosswords.game.resultCopy', {
-            solved: solvedCount(),
-            total: puzzle().words.length,
-            time: elapsedLabel(),
-            hints: hintsUsed(),
-          })
-        }}
+        @if (timed()) {
+          {{
+            i18n.t('crosswords.game.resultCopy', {
+              solved: solvedCount(),
+              total: puzzle().words.length,
+              time: elapsedLabel(),
+              hints: hintsUsed(),
+            })
+          }}
+        } @else {
+          {{
+            i18n.t('crosswords.game.resultCopyFree', {
+              solved: solvedCount(),
+              total: puzzle().words.length,
+              hints: hintsUsed(),
+            })
+          }}
+        }
       </p>
       <div class="result-actions">
         <button matButton="filled" type="button" (click)="playAgain()">
@@ -48,6 +67,11 @@
         <button matButton="outlined" type="button" (click)="newPuzzle()">
           {{ i18n.t('crosswords.game.newPuzzle') }}
         </button>
+        @if (!won()) {
+          <button matButton="text" type="button" (click)="continueWithoutTime()">
+            {{ i18n.t('crosswords.game.continueWithoutTime') }}
+          </button>
+        }
       </div>
     </section>
   } @else {

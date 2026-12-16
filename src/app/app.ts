@@ -72,6 +72,9 @@ export class App {
     effect(() => {
       this.pageTitleService.setTitle(this.pageTitle());
     });
+    effect(() => {
+      document.documentElement.lang = this.language();
+    });
   }
 
   toggleLanguage(): void {

@@ -1,14 +1,29 @@
-import { Component, DestroyRef, HostListener, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  HostListener,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { CROSSWORD_WORDS } from '../../data/crossword-words';
+import { CROSSWORD_CATALOG } from '../../data/crossword-catalog';
+import { CROSSWORD_THEMES, CROSSWORD_WORDS, getTheme } from '../../data/crossword-words';
 import { I18nService } from '../../i18n/i18n.service';
 import type {
   CrosswordLanguage,
+  CrosswordMode,
   CrosswordPuzzle,
   PlacedWord,
 } from '../../models/crossword.model';
 import { LanguageService } from '../../services/language.service';
+import {
+  CrosswordProgressService,
+  crosswordProgressKey,
+} from '../../services/crossword-progress.service';
+import { generateCatalogCrossword } from '../../utils/crossword-catalog.utils';
 import {
   CROSSWORD_LEVELS,
   type CrosswordLevel,
@@ -31,13 +46,30 @@ export class CrosswordGame {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly appLanguage = inject(LanguageService);
+  private readonly progress = inject(CrosswordProgressService);
 
   readonly i18n = inject(I18nService);
 
   readonly language = signal<CrosswordLanguage>(this.appLanguage.language());
   readonly level = signal<CrosswordLevel>(resolveLevel(this.route.snapshot.queryParamMap.get('level')));
   readonly seed = signal(resolveSeed(this.route.snapshot.queryParamMap.get('seed')));
+  private readonly requestedTimed = this.route.snapshot.queryParamMap.get('mode') !== 'free';
+  readonly timed = signal<boolean>(this.requestedTimed);
+  private readonly requestedTheme = this.route.snapshot.queryParamMap.get('theme');
+  private requestedCatalog: string | null =
+    this.route.snapshot.queryParamMap.get('catalog');
+  readonly themeId = signal(
+    resolveThemeId(this.requestedTheme, this.seed()),
+  );
   readonly puzzle = signal<CrosswordPuzzle>(this.createPuzzle());
+  readonly puzzleKey = computed(() =>
+    crosswordProgressKey(
+      this.level(),
+      this.puzzle().themeId,
+      this.seed(),
+      this.language(),
+    ),
+  );
 
   readonly letters = signal<Record<string, string>>({});
   readonly revealed = signal<ReadonlySet<string>>(new Set());
@@ -50,13 +82,15 @@ export class CrosswordGame {
   readonly hintsUsed = signal(0);
   readonly secondsTotal = signal(CROSSWORD_LEVELS[this.level()].seconds);
   readonly secondsLeft = signal(this.secondsTotal());
-  readonly timerRunning = signal(true);
+  readonly timerRunning = signal(this.requestedTimed);
   readonly finished = signal(false);
   readonly won = signal(false);
   readonly keyboardMode = signal(false);
   readonly checked = signal(false);
 
   private timerHandle: ReturnType<typeof setInterval> | null = null;
+  /** True after a filled cell is clicked: retyping may overwrite that word. */
+  private overwriteMode = false;
 
   readonly activeWord = computed(() => {
     const id = this.activeWordId();
@@ -67,11 +101,17 @@ export class CrosswordGame {
   });
 
   readonly solvedCount = computed(() => this.solvedWordIds().size);
+  readonly themeLabel = computed(() => {
+    const theme = getTheme(this.puzzle().themeId);
+    return theme ? this.i18n.t(theme.labelKey) : this.i18n.t('crosswords.menu.anyTheme');
+  });
   readonly timerLabel = computed(() => formatTime(this.secondsLeft()));
   readonly elapsedLabel = computed(() =>
     formatTime(this.secondsTotal() - this.secondsLeft()),
   );
-  readonly paused = computed(() => !this.timerRunning() && !this.finished());
+  readonly paused = computed(
+    () => this.timed() && !this.timerRunning() && !this.finished(),
+  );
 
   readonly trayLetters = computed(() => {
     const letters = new Set<string>();
@@ -86,8 +126,14 @@ export class CrosswordGame {
   readonly keyboardRows = computed(() => KEYBOARD_ROWS);
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.stopTimer());
+    this.restoreProgress();
+    this.syncSeedInUrl();
+    this.destroyRef.onDestroy(() => {
+      this.persistProgress();
+      this.stopTimer();
+    });
     this.timerHandle = setInterval(() => this.tick(), 1000);
+    effect(() => this.persistProgress());
   }
 
   @HostListener('window:keydown', ['$event'])
@@ -118,6 +164,81 @@ export class CrosswordGame {
     }
   }
 
+  private restoreProgress(): void {
+    const saved = this.progress.load(this.puzzleKey());
+    if (!saved) {
+      return;
+    }
+    this.timed.set(saved.timed ?? true);
+    this.letters.set(saved.letters);
+    this.revealed.set(new Set(saved.revealed));
+    this.solvedWordIds.set(new Set(saved.solvedWordIds));
+    this.wrongWordIds.set(new Set(saved.wrongWordIds));
+    this.hintsLeft.set(saved.hintsLeft ?? 3);
+    this.hintsUsed.set(saved.hintsUsed ?? 0);
+    this.secondsLeft.set(
+      Math.max(0, Math.min(this.secondsTotal(), saved.secondsLeft)),
+    );
+    this.checked.set(saved.checked ?? false);
+    this.finished.set(saved.finished || saved.completed);
+    this.won.set(saved.completed);
+    this.timerRunning.set(!this.finished() && (saved.timed ?? true));
+  }
+
+  private persistProgress(): void {
+    const letters = this.letters();
+    const hasProgress =
+      Object.keys(letters).length > 0 ||
+      this.revealed().size > 0 ||
+      this.solvedWordIds().size > 0 ||
+      this.wrongWordIds().size > 0 ||
+      this.hintsUsed() > 0 ||
+      this.checked() ||
+      this.finished() ||
+      (this.timed() && this.secondsLeft() < this.secondsTotal());
+    if (!hasProgress) {
+      return;
+    }
+
+    const mode: CrosswordMode = this.timed() ? 'timed' : 'free';
+    const filledWords = this.puzzle().words.filter((word) =>
+      word.cells.every((cell) => letters[`${cell.row},${cell.col}`]),
+    ).length;
+    this.progress.save(this.puzzleKey(), {
+      level: this.level(),
+      themeId: this.puzzle().themeId,
+      seed: this.seed(),
+      language: this.language(),
+      timed: this.timed(),
+      mode,
+      letters,
+      revealed: [...this.revealed()],
+      solvedWordIds: [...this.solvedWordIds()],
+      wrongWordIds: [...this.wrongWordIds()],
+      hintsLeft: this.hintsLeft(),
+      hintsUsed: this.hintsUsed(),
+      secondsLeft: this.secondsLeft(),
+      checked: this.checked(),
+      finished: this.finished(),
+      completed: this.won(),
+      totalWords: this.puzzle().words.length,
+      solvedCount: this.solvedWordIds().size,
+      filledWords,
+      updatedAt: Date.now(),
+    });
+  }
+
+  private syncSeedInUrl(): void {
+    if (this.route.snapshot.queryParamMap.get('seed') !== null) {
+      return;
+    }
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { seed: this.seed() },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
   selectCell(cell: { row: number; col: number }): void {
     const target = this.puzzle().cells[cell.row * this.puzzle().size + cell.col];
     if (!target || !target.letter) {
@@ -156,32 +277,36 @@ export class CrosswordGame {
         return;
       }
       this.activeWordId.set(word.id);
+      this.activeCellKey.set(null);
+      this.overwriteMode = false;
     }
     if (this.solvedWordIds().has(word.id)) {
       return;
     }
 
     const keys = word.cells.map((cell) => `${cell.row},${cell.col}`);
-    let index = keys.indexOf(this.activeCellKey() ?? '');
-    if (index < 0) {
-      index = keys.findIndex((key) => !this.letters()[key] && !this.revealed().has(key));
-    }
-    if (index < 0) {
-      index = keys.findIndex((key) => !this.revealed().has(key));
-    }
-    if (index < 0) {
-      return;
-    }
+    const active = this.activeCellKey();
+    let index = active ? keys.indexOf(active) : -1;
 
-    // Hinted letters are locked: move forward to the next editable cell.
-    while (index < keys.length && this.revealed().has(keys[index])) {
-      index += 1;
-    }
-    if (index >= keys.length) {
-      index = keys.findIndex((key) => !this.revealed().has(key));
-    }
-    if (index < 0) {
-      return;
+    if (this.overwriteMode) {
+      // Explicit cell edit: retyping a filled word deliberately overwrites it.
+      if (index < 0) {
+        index = 0;
+      }
+      if (this.revealed().has(keys[index])) {
+        index = this.nextRevealedFreeIndex(keys, index + 1);
+      }
+      if (index < 0) {
+        return;
+      }
+    } else {
+      // Clue activation and automatic advance skip filled and hinted cells.
+      if (index < 0 || !this.isEditable(keys[index])) {
+        index = this.nextEditableIndex(keys, index + 1);
+      }
+      if (index < 0) {
+        return;
+      }
     }
 
     const letter = normalizeCrosswordLetter(raw);
@@ -189,8 +314,38 @@ export class CrosswordGame {
       return;
     }
     this.letters.update((current) => ({ ...current, [keys[index]]: letter }));
-    this.activeCellKey.set(keys[Math.min(index + 1, keys.length - 1)]);
+
+    if (this.overwriteMode) {
+      this.activeCellKey.set(keys[Math.min(index + 1, keys.length - 1)]);
+    } else {
+      const next = this.nextEditableIndex(keys, index + 1);
+      this.activeCellKey.set(next >= 0 ? keys[next] : keys[index]);
+    }
     this.clearCheckedState();
+  }
+
+  private isEditable(key: string): boolean {
+    return !this.letters()[key] && !this.revealed().has(key);
+  }
+
+  private nextEditableIndex(keys: readonly string[], start: number): number {
+    for (let step = 0; step < keys.length; step += 1) {
+      const index = (start + step) % keys.length;
+      if (this.isEditable(keys[index])) {
+        return index;
+      }
+    }
+    return -1;
+  }
+
+  private nextRevealedFreeIndex(keys: readonly string[], start: number): number {
+    for (let step = 0; step < keys.length; step += 1) {
+      const index = (start + step) % keys.length;
+      if (!this.revealed().has(keys[index])) {
+        return index;
+      }
+    }
+    return -1;
   }
 
   backspace(): void {
@@ -254,13 +409,14 @@ export class CrosswordGame {
       this.hintsUsed.update((count) => count + 1);
       this.activeWordId.set(word.id);
       this.activeCellKey.set(keys[index]);
+      this.overwriteMode = false;
       this.clearCheckedState();
       return;
     }
   }
 
   togglePause(): void {
-    if (this.finished()) {
+    if (!this.timed() || this.finished()) {
       return;
     }
     this.timerRunning.update((running) => !running);
@@ -272,14 +428,29 @@ export class CrosswordGame {
 
   playAgain(): void {
     this.language.set(this.appLanguage.language());
-    this.seed.set(Math.floor(Math.random() * 1_000_000_000));
+    this.requestedCatalog = null;
+    const nextSeed = Math.floor(Math.random() * 1_000_000_000);
+    this.seed.set(nextSeed);
+    this.themeId.set(resolveThemeId(this.requestedTheme, nextSeed));
     this.puzzle.set(this.createPuzzle());
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        seed: nextSeed,
+        catalog: null,
+        mode: this.requestedTimed ? null : 'free',
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
     this.letters.set({});
     this.revealed.set(new Set());
     this.solvedWordIds.set(new Set());
     this.wrongWordIds.set(new Set());
     this.activeWordId.set(null);
     this.activeCellKey.set(null);
+    this.overwriteMode = false;
+    this.timed.set(this.requestedTimed);
     this.hintsLeft.set(3);
     this.hintsUsed.set(0);
     this.secondsTotal.set(CROSSWORD_LEVELS[this.level()].seconds);
@@ -287,7 +458,7 @@ export class CrosswordGame {
     this.finished.set(false);
     this.won.set(false);
     this.checked.set(false);
-    this.timerRunning.set(true);
+    this.timerRunning.set(this.requestedTimed);
     this.stopTimer();
     this.timerHandle = setInterval(() => this.tick(), 1000);
   }
@@ -296,9 +467,53 @@ export class CrosswordGame {
     void this.router.navigate(['/crosswords']);
   }
 
+  continueWithoutTime(): void {
+    if (!this.finished() || this.won() || !this.timed()) {
+      return;
+    }
+    this.timed.set(false);
+    this.timerRunning.set(false);
+    this.finished.set(false);
+    this.won.set(false);
+    this.stopTimer();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { mode: 'free' },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
   private createPuzzle(): CrosswordPuzzle {
     const config = CROSSWORD_LEVELS[this.level()];
-    return generateCrossword(CROSSWORD_WORDS[this.language()], config, seededRng(this.seed()));
+    const theme = getTheme(this.themeId());
+    const language = this.language();
+    const catalogEntry = this.requestedCatalog
+      ? CROSSWORD_CATALOG.find((entry) => entry.id === this.requestedCatalog)
+      : undefined;
+    if (catalogEntry) {
+      return generateCatalogCrossword(
+        CROSSWORD_WORDS[language],
+        config,
+        seededRng(this.seed()),
+        {
+          themeWords: theme?.words[language] ?? [],
+          themeId: theme?.id ?? null,
+          seed: this.seed(),
+          language,
+          templateId: catalogEntry.templateId,
+        },
+      );
+    }
+    return generateCrossword(
+      CROSSWORD_WORDS[language],
+      config,
+      seededRng(this.seed()),
+      {
+        themeWords: theme?.words[language] ?? [],
+        themeId: theme?.id ?? null,
+      },
+    );
   }
 
   private activateWord(wordId: string, preferredKey?: string): void {
@@ -308,10 +523,19 @@ export class CrosswordGame {
     }
     this.activeWordId.set(wordId);
     const keys = word.cells.map((cell) => `${cell.row},${cell.col}`);
-    // A clue tap starts at the first cell so the whole answer can be typed in
-    // order; tapping a letter keeps that exact cell.
-    const key = preferredKey && keys.includes(preferredKey) ? preferredKey : keys[0];
-    this.activeCellKey.set(key ?? null);
+    if (preferredKey && keys.includes(preferredKey)) {
+      // A tapped letter is an explicit edit, including a correction.
+      this.overwriteMode = true;
+      this.activeCellKey.set(preferredKey);
+      return;
+    }
+
+    // A clue tap starts at the first empty cell and typing jumps over filled or
+    // hinted letters. A fully filled word falls back to overwrite mode so it can
+    // still be retyped after a failed check.
+    const firstEmpty = keys.find((key) => this.isEditable(key));
+    this.overwriteMode = !firstEmpty;
+    this.activeCellKey.set(firstEmpty ?? keys[0] ?? null);
   }
 
   checkAnswers(): void {
@@ -354,7 +578,7 @@ export class CrosswordGame {
   }
 
   private tick(): void {
-    if (!this.timerRunning() || this.finished()) {
+    if (!this.timed() || !this.timerRunning() || this.finished()) {
       return;
     }
     const next = Math.max(0, this.secondsLeft() - 1);
@@ -390,6 +614,14 @@ function resolveLevel(value: string | null): CrosswordLevel {
 function resolveSeed(value: string | null): number {
   const parsed = Number.parseInt(value ?? '', 10);
   return Number.isFinite(parsed) ? parsed : Math.floor(Math.random() * 1_000_000_000);
+}
+
+function resolveThemeId(requested: string | null, seed: number): string {
+  const theme = getTheme(requested);
+  if (theme) {
+    return theme.id;
+  }
+  return CROSSWORD_THEMES[Math.abs(seed) % CROSSWORD_THEMES.length].id;
 }
 
 export function formatTime(totalSeconds: number): string {

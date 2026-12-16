@@ -34,14 +34,104 @@
       </div>
     </div>
 
+    <div class="field-block">
+      <label class="field-label" for="crossword-theme">
+        {{ i18n.t('crosswords.menu.theme') }}
+      </label>
+      <select
+        id="crossword-theme"
+        class="theme-select"
+        [value]="theme()"
+        (change)="setTheme($any($event.target).value)"
+      >
+        <option value="any">{{ i18n.t('crosswords.menu.anyTheme') }}</option>
+        @for (option of themes; track option.id) {
+          <option [value]="option.id">{{ i18n.t(option.labelKey) }}</option>
+        }
+      </select>
+      @if (theme() !== 'any') {
+        <p class="theme-note">
+          {{ i18n.t('crosswords.menu.themeNote', { theme: selectedThemeLabel() }) }}
+        </p>
+      }
+    </div>
+
+    <div class="field-block">
+      <label class="field-label" for="crossword-mode">
+        {{ i18n.t('crosswords.menu.mode') }}
+      </label>
+      <select
+        id="crossword-mode"
+        class="theme-select"
+        [value]="mode()"
+        (change)="setMode($any($event.target).value)"
+      >
+        <option value="timed">{{ i18n.t('crosswords.menu.timed') }}</option>
+        <option value="free">{{ i18n.t('crosswords.menu.freePlay') }}</option>
+      </select>
+      @if (mode() === 'free') {
+        <p class="mode-note">{{ i18n.t('crosswords.menu.freePlayNote') }}</p>
+      }
+    </div>
+
     <button matButton="filled" type="button" class="start-button" (click)="start()">
-      {{ i18n.t('crosswords.menu.start') }}
+      {{ i18n.t('crosswords.menu.generate') }}
     </button>
 
     <p class="language-note">
       {{ i18n.t('crosswords.menu.languageNote', { language: languageLabel() }) }}
     </p>
   </div>
+
+  <section class="catalog" aria-labelledby="crossword-catalog-title">
+    <div class="catalog-heading">
+      <h2 id="crossword-catalog-title">{{ i18n.t('crosswords.catalog.title') }}</h2>
+      <p>{{ i18n.t('crosswords.catalog.subtitle') }}</p>
+    </div>
+
+    <div class="catalog-grid">
+      @for (entry of catalog; track entry.id) {
+        <a
+          class="catalog-card"
+          [class.completed]="statusKey(entry) === 'completed'"
+          [routerLink]="['/crosswords/play']"
+          [queryParams]="catalogParams(entry)"
+          [attr.data-catalog-id]="entry.id"
+        >
+          <span class="catalog-topline">
+            <span class="catalog-theme">{{ themeLabel(entry) }}</span>
+            <span class="catalog-status" [attr.data-status]="statusKey(entry)">
+              {{ statusLabel(entry) }}
+            </span>
+          </span>
+          <span class="catalog-meta">
+            {{ levelLabel(entry) }} · {{ modeLabel(entry) }}
+          </span>
+
+          @if (savedFor(entry); as saved) {
+            <span class="catalog-progress">
+              <span class="catalog-progress-track" aria-hidden="true">
+                <span
+                  class="catalog-progress-fill"
+                  [style.width.%]="progressPercent(entry)"
+                ></span>
+              </span>
+              <span class="catalog-progress-label">
+                {{
+                  i18n.t('crosswords.catalog.progress', {
+                    solved: filledWords(entry),
+                    total: saved.totalWords,
+                  })
+                }}
+              </span>
+            </span>
+          }
+
+          <span class="catalog-action">{{ actionLabel(entry) }} →</span>
+        </a>
+      }
+    </div>
+  </section>
 
   <div class="how-it-works">
     <h2>{{ i18n.t('crosswords.menu.howItWorks') }}</h2>
@@ -50,7 +140,11 @@
       <li>{{ i18n.t('crosswords.menu.howNothingMarked') }}</li>
       <li>{{ i18n.t('crosswords.menu.howCheckColors') }}</li>
       <li>{{ i18n.t('crosswords.menu.howHints') }}</li>
-      <li>{{ i18n.t('crosswords.menu.howFinish') }}</li>
+      @if (mode() === 'free') {
+        <li>{{ i18n.t('crosswords.menu.howFreeFinish') }}</li>
+      } @else {
+        <li>{{ i18n.t('crosswords.menu.howFinish') }}</li>
+      }
     </ul>
   </div>
 </section>

@@ -1,5 +1,7 @@
 export type CrosswordLanguage = 'en' | 'ro';
 
+export type CrosswordMode = 'timed' | 'free';
+
 export type CrosswordDirection = 'across' | 'down';
 
 /** A dictionary entry: the answer is uppercase and contains letters only. */
@@ -26,6 +28,8 @@ export interface PlacedWord {
   direction: CrosswordDirection;
   cells: Array<{ row: number; col: number }>;
   clueCell?: { row: number; col: number };
+  /** True when the answer came from the puzzle's theme. */
+  theme?: boolean;
 }
 
 export type CrosswordArrow = 'right' | 'down' | 'down-right' | 'right-down' | 'left-down';
@@ -46,6 +50,8 @@ export interface CrosswordPuzzle {
   words: PlacedWord[];
   clues: CrosswordClueBlock[];
   cells: CrosswordCell[];
+  /** Theme id chosen for this puzzle, or null for a mixed puzzle. */
+  themeId: string | null;
 }
 
 export interface CrosswordCategory {

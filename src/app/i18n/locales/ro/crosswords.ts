@@ -10,7 +10,16 @@ export const crosswordsRo: Record<
     'Indiciile stau în grilă. Completează cuvintele înainte să se termine timpul.',
   'crosswords.menu.grid': 'Grilă',
   'crosswords.menu.difficulty': 'Dificultate',
+  'crosswords.menu.theme': 'Temă',
+  'crosswords.menu.anyTheme': 'Orice temă',
+  'crosswords.menu.themeNote':
+    'Puzzle-ul va înclina spre cuvinte din categoria {theme}, cu umplutură generală.',
+  'crosswords.menu.mode': 'Mod',
+  'crosswords.menu.timed': 'Contratimp',
+  'crosswords.menu.freePlay': 'Joc liber',
+  'crosswords.menu.freePlayNote': 'Cronometrul este oprit. Ia-ți cât timp ai nevoie.',
   'crosswords.menu.start': 'Începe puzzle-ul',
+  'crosswords.menu.generate': 'Generează o grilă nouă',
   'crosswords.menu.languageNote':
     'Cuvinte în {language}. Folosește comutatorul de limbă din antetul paginii pentru a-l schimba.',
   'crosswords.menu.howItWorks': 'Cum funcționează',
@@ -23,16 +32,32 @@ export const crosswordsRo: Record<
   'crosswords.menu.howHints': 'Trei indicii pot dezvălui o literă când ești blocat.',
   'crosswords.menu.howFinish':
     'Termină fiecare cuvânt corect înainte ca cronometrul să ajungă la zero.',
+  'crosswords.menu.howFreeFinish':
+    'În Joc liber nu există cronometru, așa că termini în ritmul tău.',
+
+  'crosswords.catalog.title': 'Catalog de puzzle-uri',
+  'crosswords.catalog.subtitle':
+    'Alege o grilă pregătită. Progresul și finalizarea sunt salvate pe acest dispozitiv.',
+  'crosswords.catalog.new': 'Nou',
+  'crosswords.catalog.inProgress': 'În curs',
+  'crosswords.catalog.completed': 'Finalizat',
+  'crosswords.catalog.play': 'Joacă',
+  'crosswords.catalog.continue': 'Continuă',
+  'crosswords.catalog.view': 'Vezi grila finalizată',
+  'crosswords.catalog.progress': '{solved} din {total} cuvinte',
 
   'crosswords.level.easy': 'Ușor',
   'crosswords.level.medium': 'Mediu',
   'crosswords.level.hard': 'Greu',
-  'crosswords.level.easyDetail': '9 × 9 · până la 20 de cuvinte · 6 min',
-  'crosswords.level.mediumDetail': '11 × 11 · până la 32 de cuvinte · 5 min',
-  'crosswords.level.hardDetail': '13 × 13 · până la 40 de cuvinte · 4 min',
+  'crosswords.level.easyDetail': '9 × 9 · cuvinte scurte · până la 26 · 6 min',
+  'crosswords.level.mediumDetail': '11 × 11 · cuvinte mixte · până la 38 · 5 min',
+  'crosswords.level.hardDetail': '13 × 13 · cuvinte grele · până la 48 · 4 min',
 
   'crosswords.game.time': 'Timp',
   'crosswords.game.correct': 'Corecte',
+  'crosswords.game.mode': 'Mod',
+  'crosswords.game.freePlay': 'Joc liber',
+  'crosswords.game.theme': 'Temă: {theme}',
   'crosswords.game.pause': 'Pauză',
   'crosswords.game.resume': 'Continuă',
   'crosswords.game.clue': 'Indiciu',
@@ -56,10 +81,28 @@ export const crosswordsRo: Record<
   'crosswords.game.timeUpTitle': 'Timpul a expirat.',
   'crosswords.game.resultCopy':
     '{solved} din {total} cuvinte rezolvate în {time}, cu {hints} indicii.',
+  'crosswords.game.resultCopyFree':
+    '{solved} din {total} cuvinte rezolvate, cu {hints} indicii.',
   'crosswords.game.playAgain': 'Joacă din nou',
   'crosswords.game.newPuzzle': 'Puzzle nou',
+  'crosswords.game.continueWithoutTime': 'Continuă fără timp',
 
   'crosswords.board.cell': 'Rândul {row}, coloana {column}, {letter}',
   'crosswords.board.empty': 'gol',
   'crosswords.board.clueAria': 'Indiciu: {clue}',
+
+  'crosswords.theme.foodAndDrink': 'Mâncare și băutură',
+  'crosswords.theme.outdoors': 'Natură',
+  'crosswords.theme.everydayLife': 'Viața de zi cu zi',
+  'crosswords.theme.animals': 'Animale',
+  'crosswords.theme.travel': 'Călătorii',
+  'crosswords.theme.atHome': 'Acasă',
+  'crosswords.theme.sports': 'Sport',
+  'crosswords.theme.moviesAndTv': 'Film și TV',
+  'crosswords.theme.music': 'Muzică',
+  'crosswords.theme.workAndSchool': 'Muncă și școală',
+  'crosswords.theme.clothing': 'Îmbrăcăminte',
+  'crosswords.theme.buildings': 'Clădiri',
+  'crosswords.theme.technology': 'Tehnologie',
+  'crosswords.theme.bodyAndHealth': 'Corp și sănătate',
 };

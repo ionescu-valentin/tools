@@ -1,4 +1,17 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { I18nService } from '../../i18n/i18n.service';
 import type {
   CrosswordArrow,
@@ -7,6 +20,7 @@ import type {
   CrosswordPuzzle,
   PlacedWord,
 } from '../../models/crossword.model';
+import { fitClueText } from '../../utils/clue-fit.utils';
 
 @Component({
   selector: 'app-crossword-board',
@@ -15,6 +29,15 @@ import type {
 })
 export class CrosswordBoard {
   readonly i18n = inject(I18nService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly board = viewChild<ElementRef<HTMLElement>>('board');
+  private readonly boardWidth = signal(0);
+  private readonly clueSizes = signal<Readonly<Record<string, number>>>({});
+  private lastFit: {
+    puzzle: CrosswordPuzzle;
+    language: CrosswordLanguage;
+    width: number;
+  } | null = null;
 
   readonly puzzle = input.required<CrosswordPuzzle>();
   readonly language = input.required<CrosswordLanguage>();
@@ -27,6 +50,82 @@ export class CrosswordBoard {
 
   readonly cellSelect = output<{ row: number; col: number }>();
   readonly wordSelect = output<string>();
+
+  constructor() {
+    afterNextRender(() => {
+      const board = this.board()?.nativeElement;
+      if (!board) {
+        return;
+      }
+      this.boardWidth.set(Math.round(board.getBoundingClientRect().width * 100) / 100);
+      const observer = new ResizeObserver(() => {
+        this.boardWidth.set(
+          Math.round(board.getBoundingClientRect().width * 100) / 100,
+        );
+      });
+      observer.observe(board);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+
+    afterRenderEffect(() => {
+      const puzzle = this.puzzle();
+      const language = this.language();
+      const width = this.boardWidth();
+      untracked(() => {
+        const last = this.lastFit;
+        if (
+          last &&
+          last.puzzle === puzzle &&
+          last.language === language &&
+          last.width === width
+        ) {
+          return;
+        }
+        this.lastFit = { puzzle, language, width };
+        this.fitClues();
+      });
+    });
+  }
+
+  clueFontSize(wordId: string): number | null {
+    return this.clueSizes()[wordId] ?? null;
+  }
+
+  private fitClues(): void {
+    const board = this.board()?.nativeElement;
+    if (!board) {
+      return;
+    }
+    const texts = Array.from(board.querySelectorAll<HTMLElement>('.clue-text'));
+    const probe = texts[0];
+    if (!probe) {
+      return;
+    }
+    probe.style.fontSize = '';
+    const preferred = parseFloat(getComputedStyle(probe).fontSize);
+    if (!Number.isFinite(preferred) || preferred <= 0) {
+      return;
+    }
+
+    const previous = this.clueSizes();
+    const next: Record<string, number> = {};
+    let changed = false;
+    for (const text of texts) {
+      const block = text.closest<HTMLElement>('.clue-block');
+      const wordId = block?.dataset['wordId'];
+      if (!block || !wordId) {
+        continue;
+      }
+      const size = fitClueText(text, block, preferred);
+      next[wordId] = size;
+      if (previous[wordId] !== size) {
+        changed = true;
+      }
+    }
+    if (changed || Object.keys(previous).length !== Object.keys(next).length) {
+      this.clueSizes.set(next);
+    }
+  }
 
   readonly solvedCellKeys = computed(() => {
     const keys = new Set<string>();
@@ -82,16 +181,26 @@ export class CrosswordBoard {
     return `${cell.row},${cell.col}`;
   }
 
-  clueFor(cell: CrosswordCell): { word: PlacedWord; arrow: CrosswordArrow } | null {
-    if (cell.kind !== 'clue' || !cell.clueWordId) {
-      return null;
+  clueBlocksFor(
+    cell: CrosswordCell,
+  ): Array<{ word: PlacedWord; arrow: CrosswordArrow }> {
+    if (cell.kind !== 'clue') {
+      return [];
     }
-    const word = this.puzzle().words.find((entry) => entry.id === cell.clueWordId);
-    if (!word) {
-      return null;
-    }
-    const clue = this.puzzle().clues.find((entry) => entry.wordId === word.id);
-    return { word, arrow: clue?.arrow ?? 'right' };
+    return this.puzzle()
+      .clues.filter((entry) => entry.row === cell.row && entry.col === cell.col)
+      .map((entry) => {
+        const word = this.puzzle().words.find((item) => item.id === entry.wordId);
+        return word ? { word, arrow: entry.arrow } : null;
+      })
+      .filter(
+        (entry): entry is { word: PlacedWord; arrow: CrosswordArrow } => entry !== null,
+      )
+      .sort((left, right) => {
+        const rank = (arrow: CrosswordArrow) =>
+          arrow === 'right' ? 0 : arrow === 'down' ? 1 : 2;
+        return rank(left.arrow) - rank(right.arrow);
+      });
   }
 
   letterFor(row: number, col: number): string {
